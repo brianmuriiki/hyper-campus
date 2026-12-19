@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { api, clearSession, readStoredSession } from '../lib/api'
 import { useAuthStore } from '../store/authStore'
 import { useCurrentUser } from '../features/auth/useCurrentUser'
 import { isProfileComplete } from '../lib/profileCompleteness'
@@ -44,7 +44,9 @@ export default function AppShell() {
   if (shouldShowOnboarding(session.user)) return <Navigate to="/getting-started" replace />
 
   async function handleLogout() {
-    await supabase.auth.signOut()
+    const session = readStoredSession()
+    await api('/auth/logout', { method: 'POST', body: { refreshToken: session?.refreshToken } }).catch(() => {})
+    clearSession()
     setSession(null)
     navigate('/home', { replace: true })
   }

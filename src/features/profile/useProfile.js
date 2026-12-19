@@ -6,7 +6,7 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient()
   const userId = useAuthStore((s) => s.session?.user?.id)
   return useMutation({
-    mutationFn: (updates) => updateProfile({ userId, updates }),
+    mutationFn: (updates) => updateProfile({ updates }),
     onSuccess: (_data, updates) => {
       // Update the cache immediately/synchronously, rather than only
       // invalidating and waiting on an async refetch — otherwise a redirect
@@ -21,7 +21,7 @@ export function useUploadProfilePicture() {
   const queryClient = useQueryClient()
   const userId = useAuthStore((s) => s.session?.user?.id)
   return useMutation({
-    mutationFn: (file) => uploadProfilePicture({ userId, file }),
+    mutationFn: (file) => uploadProfilePicture({ file }),
     onSuccess: (newUrl) => {
       queryClient.setQueryData(['currentUser', userId], (old) => (old ? { ...old, profile_picture_url: newUrl } : old))
       queryClient.invalidateQueries({ queryKey: ['currentUser', userId] })

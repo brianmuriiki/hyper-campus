@@ -51,7 +51,7 @@ export default function HyperChat() {
   const { data: messages } = useMessages(activeSessionId)
   const deleteMessage = useDeleteMessage(activeSessionId)
   const togglePinMessage = useTogglePinMessage(activeSessionId)
-  const { send, stop, streamingText, isStreaming, streamError } = useSendMessage(activeSessionId, activeSession?.unit_id || null)
+  const { send, stop, streamingText, isStreaming, streamError } = useSendMessage(activeSessionId)
   useStudyHeartbeat(activeSessionId)
 
   const isWaitingForFirstToken = isStreaming && !streamingText

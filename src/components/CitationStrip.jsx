@@ -1,13 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { supabase } from '../lib/supabase'
+import { api } from '../lib/api'
 
 async function fetchCitations(chunkIds) {
-  const { data, error } = await supabase
-    .from('chunks')
-    .select('id, source_location, files(id, original_filename, file_type, storage_key, unit_id)')
-    .in('id', chunkIds)
-  if (error) throw error
-  return data
+  return (await api(`/chat/citations?ids=${chunkIds.join(',')}`)).citations
 }
 
 export default function CitationStrip({ chunkIds, onOpenFile }) {

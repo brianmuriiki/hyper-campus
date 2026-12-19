@@ -7,6 +7,7 @@ import {
 } from './api'
 import { useAuthStore } from '../../store/authStore'
 import { ingestionUrl } from '../../lib/ingestionUrl'
+import { api, getAccessToken } from '../../lib/api'
 
 export function useSessions() {
   const userId = useAuthStore((s) => s.session?.user?.id)
@@ -77,7 +78,7 @@ export function useTogglePinMessage(sessionId) {
   })
 }
 
-export function useSendMessage(sessionId, unitId) {
+export function useSendMessage(sessionId) {
   const userId = useAuthStore((s) => s.session?.user?.id)
   const queryClient = useQueryClient()
   const [streamingText, setStreamingText] = useState('')
@@ -94,17 +95,27 @@ export function useSendMessage(sessionId, unitId) {
     abortRef.current = controller
 
     try {
-      const response = await fetch(ingestionUrl('/chat/message'), {
+      const requestOptions = {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}` },
         body: JSON.stringify({
-          sessionId, userId, unitId, message, model,
+          sessionId, message, model,
           attachmentStorageKey: attachment?.storageKey || null,
           attachmentName: attachment?.name || null,
           attachmentType: attachment?.type || null,
         }),
         signal: controller.signal,
-      })
+      }
+      let response = await fetch(ingestionUrl('/chat/message'), requestOptions)
+      if (response.status === 401) {
+        await api('/users/me')
+        requestOptions.headers.Authorization = `Bearer ${getAccessToken()}`
+        response = await fetch(ingestionUrl('/chat/message'), requestOptions)
+      }
+      if (!response.ok || !response.body) {
+        const body = await response.json().catch(() => ({}))
+        throw new Error(body.error?.message || `Chat request failed (${response.status}).`)
+      }
 
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
@@ -132,6 +143,7 @@ export function useSendMessage(sessionId, unitId) {
           }
         }
       }
+      setIsStreaming(false)
     } catch (err) {
       if (err.name === 'AbortError') {
         // user clicked Stop — not a real error, just end quietly and
@@ -139,7 +151,7 @@ export function useSendMessage(sessionId, unitId) {
         setIsStreaming(false)
         queryClient.invalidateQueries({ queryKey: ['chatMessages', sessionId] })
       } else {
-        setStreamError('Connection lost. Try sending again.')
+        setStreamError(err.message || 'Connection lost. Try sending again.')
         setIsStreaming(false)
       }
     }

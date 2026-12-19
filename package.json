@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.116.0",
     "@tabler/icons-react": "^3.46.0",
     "@tanstack/react-query": "^5.103.1",
     "livekit-client": "^2.22.3",
@@ -19,7 +18,6 @@
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.4",
     "remark-gfm": "^4.0.1",
-    "tus-js-client": "^4.3.1",
     "zustand": "^5.0.15"
   },
   "devDependencies": {

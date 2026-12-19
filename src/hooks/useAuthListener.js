@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../store/authStore'
+import { api, readStoredSession } from '../lib/api'
 
 const INITIAL_TIMEOUT_MS = 4000
 
@@ -9,35 +9,25 @@ export function useAuthListener() {
   const setLoading = useAuthStore((s) => s.setLoading)
 
   useEffect(() => {
-    let resolved = false
-
-    supabase.auth
-      .getSession()
-      .then(({ data: { session } }) => {
-        resolved = true
-        setSession(session)
-        setLoading(false)
-      })
-      .catch(() => {
-        resolved = true
-        setLoading(false)
-      })
-
-    // safety net: never let the app hang forever if Supabase is unreachable
-    const timeout = setTimeout(() => {
-      if (!resolved) setLoading(false)
-    }, INITIAL_TIMEOUT_MS)
-
-    // the single source of truth from here on — fires on login, logout,
-    // token refresh, and Google OAuth redirect completion
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session)
-      setLoading(false)
-    })
+    let active = true
+    const stored = readStoredSession()
+    setSession(stored)
+    if (!stored) setLoading(false)
+    const timeout = setTimeout(() => { if (active) setLoading(false) }, INITIAL_TIMEOUT_MS)
+    if (stored?.refreshToken) {
+      api('/users/me').then(({ user }) => {
+        if (active) setSession({ ...readStoredSession(), user })
+      }).catch(() => {}).finally(() => { if (active) setLoading(false) })
+    }
+    const handleAuthChange = () => setSession(readStoredSession())
+    window.addEventListener('hc-auth-change', handleAuthChange)
+    window.addEventListener('storage', handleAuthChange)
 
     return () => {
       clearTimeout(timeout)
-      listener.subscription.unsubscribe()
+      active = false
+      window.removeEventListener('hc-auth-change', handleAuthChange)
+      window.removeEventListener('storage', handleAuthChange)
     }
   }, [setSession, setLoading])
 }

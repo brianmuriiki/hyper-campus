@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { deleteFile, listFiles, uploadFile } from './api'
-import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/authStore'
 import { ingestionUrl } from '../../lib/ingestionUrl'
 
@@ -14,22 +13,11 @@ export function useFiles(unitId) {
     enabled: !!unitId,
   })
 
-  // Live-update ingestion_status as the (future) ingestion service processes files
+  // Poll ingestion state while this unit is open.
   useEffect(() => {
     if (!unitId) return
-
-    const channel = supabase
-      .channel(`files-${unitId}-${crypto.randomUUID()}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'files', filter: `unit_id=eq.${unitId}` },
-        () => queryClient.invalidateQueries({ queryKey: ['files', unitId] })
-      )
-      .subscribe()
-
-    return () => {
-      supabase.removeChannel(channel)
-    }
+    const timer = setInterval(() => queryClient.invalidateQueries({ queryKey: ['files', unitId] }), 4000)
+    return () => clearInterval(timer)
   }, [unitId, queryClient])
 
   return query
@@ -41,16 +29,9 @@ export function useUploadFile(unitId) {
 
   const [progress, setProgress] = useState(0)
   const mutation = useMutation({
-    mutationFn: async ({ file, fileType }) => {
+    mutationFn: async ({ file }) => {
       setProgress(0)
-      const uploaded = await uploadFile({ file, fileType, unitId, userId, onProgress: setProgress })
-      // fire-and-forget: tell the ingestion service to start processing
-      fetch(ingestionUrl('/ingest'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileId: uploaded.id }),
-      }).catch(() => {}) // ingestion failure surfaces via ingestion_status, not here
-      return uploaded
+      return uploadFile({ file, unitId, onProgress: setProgress })
     },
     onSuccess: () => {
       setProgress(100)

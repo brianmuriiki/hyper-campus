@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { api, saveSession, uploadSignedFile } from '../lib/api'
+import { ingestionUrl } from '../lib/ingestionUrl'
 import { isRequired, isValidEmail, isValidYear, passwordsMatch } from '../lib/validation'
 import { useAuthStore } from '../store/authStore'
 import AuthCard from '../components/AuthCard'
 import FormField from '../components/FormField'
 import ProfilePictureInput from '../components/ProfilePictureInput'
-import { beginOnboarding, clearPendingOnboarding } from '../lib/onboarding'
+import { beginOnboarding } from '../lib/onboarding'
 
 const initialForm = {
   name: '',
@@ -64,62 +65,37 @@ export default function Register() {
 
     setSubmitting(true)
     try {
-      const signupStartedAt = Date.now()
-      const { data, error } = await supabase.auth.signUp({
-        email: form.email,
-        password: form.password,
-        options: {
-          data: {
-            name: form.name,
-            campus: form.campus,
-            admission_number: form.admissionNumber,
-            year_of_study: form.yearOfStudy,
-            course: form.course,
-            student_email: form.studentEmail,
-            phone_number: form.phoneNumber,
-            id_number: form.idNumber,
-          },
-        },
-      })
-
-      if (error) {
-        setFormError(error.message)
-        return
-      }
-
-      const accountCreatedAt = Date.parse(data.user?.created_at || '')
-      if (data.user?.id && Number.isFinite(accountCreatedAt) && accountCreatedAt >= signupStartedAt - 120_000) {
-        beginOnboarding(data.user.id)
-      }
-
-      // No session yet means email confirmation is required — stop here.
-      if (!data.session) {
-        setFormError('Check your email to confirm your account, then log in.')
-        return
-      }
+      const data = await api('/auth/register', { method: 'POST', body: {
+        name: form.name, campus: form.campus, admissionNumber: form.admissionNumber,
+        yearOfStudy: Number(form.yearOfStudy), course: form.course, email: form.email,
+        studentEmail: form.studentEmail || null, phoneNumber: form.phoneNumber,
+        idNumber: form.idNumber, password: form.password,
+      } })
+      beginOnboarding(data.user.id)
 
       // Sync the store immediately rather than waiting on the auth listener,
       // so the very next render already sees a valid session.
-      setSession(data.session)
+      saveSession(data)
+      setSession(data)
 
-      // Upload the profile picture now that we have an authenticated session.
       if (pictureFile) {
-        const ext = pictureFile.name.split('.').pop()
-        const path = `${data.user.id}/profile.${ext}`
-        const { error: uploadError } = await supabase.storage
-          .from('avatars')
-          .upload(path, pictureFile, { upsert: true })
-
-        if (!uploadError) {
-          const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path)
-          await supabase
-            .from('users')
-            .update({ profile_picture_url: urlData.publicUrl })
-            .eq('id', data.user.id)
+        try {
+          const { uploadUrl, publicUrl } = await api('/users/me/avatar-upload', {
+            method: 'POST', body: { contentType: pictureFile.type, byteSize: pictureFile.size },
+          })
+          await uploadSignedFile(uploadUrl, pictureFile, undefined, pictureFile.type)
+          const { user } = await api('/users/me', { method: 'PATCH', body: { profilePictureUrl: publicUrl } })
+          const updatedSession = { ...data, user }
+          saveSession(updatedSession)
+          setSession(updatedSession)
+        } catch (error) {
+          console.warn('Account created, but the profile photo could not be uploaded:', error)
         }
       }
 
       navigate('/app/repository', { replace: true })
+    } catch (error) {
+      setFormError(error.message || 'Could not create your account.')
     } finally {
       setSubmitting(false)
     }
@@ -127,14 +103,7 @@ export default function Register() {
 
   async function handleGoogle() {
     beginOnboarding()
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/app/repository` },
-    })
-    if (error) {
-      clearPendingOnboarding()
-      setFormError(error.message)
-    }
+    window.location.assign(ingestionUrl('/auth/google'))
   }
 
   return (

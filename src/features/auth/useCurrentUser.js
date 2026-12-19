@@ -1,18 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { supabase } from '../../lib/supabase'
+import { api } from '../../lib/api'
 import { useAuthStore } from '../../store/authStore'
 
-async function fetchCurrentUser(userId) {
-  const { data, error } = await supabase
-    .from('users')
-    .select(
-      'id, name, email, student_email, profile_picture_url, role, moderator_scope, ' +
-      'year_of_study, course, campus, admission_number, phone_number, id_number'
-    )
-    .eq('id', userId)
-    .single()
-  if (error) throw error
-  return data
+async function fetchCurrentUser() {
+  const { user } = await api('/users/me')
+  return user
 }
 
 export function useCurrentUser() {
@@ -20,7 +12,7 @@ export function useCurrentUser() {
 
   return useQuery({
     queryKey: ['currentUser', userId],
-    queryFn: () => fetchCurrentUser(userId),
+    queryFn: fetchCurrentUser,
     enabled: !!userId,
   })
 }

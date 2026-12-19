@@ -9,7 +9,7 @@ export default function FilePreviewModal({ file, onClose }) {
     if (!file) return
     setSignedUrl(null)
     setError('')
-    getSignedUrl(file.storage_key)
+    getSignedUrl(file.id)
       .then(setSignedUrl)
       .catch(() => setError('Could not load this file.'))
   }, [file])

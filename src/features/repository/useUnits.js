@@ -7,7 +7,7 @@ export function useUnits() {
 
   return useQuery({
     queryKey: ['units', userId],
-    queryFn: () => listUnits(userId),
+    queryFn: listUnits,
     enabled: !!userId,
   })
 }
@@ -17,7 +17,7 @@ export function useCreateUnit() {
   const userId = useAuthStore((s) => s.session?.user?.id)
 
   return useMutation({
-    mutationFn: ({ name, course }) => createUnit({ ownerId: userId, name, course }),
+    mutationFn: ({ name, course }) => createUnit({ name, course }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['units', userId] })
     },
@@ -29,7 +29,7 @@ export function useDeleteUnit() {
   const userId = useAuthStore((s) => s.session?.user?.id)
 
   return useMutation({
-    mutationFn: (unitId) => deleteUnit({ unitId, userId }),
+    mutationFn: (unitId) => deleteUnit({ unitId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['units', userId] })
     },

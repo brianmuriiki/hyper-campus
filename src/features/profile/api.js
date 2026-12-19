@@ -1,20 +1,18 @@
-import { supabase } from '../../lib/supabase'
+import { api, uploadSignedFile } from '../../lib/api'
 
-export async function updateProfile({ userId, updates }) {
-  const { error } = await supabase.from('users').update(updates).eq('id', userId)
-  if (error) throw error
+export async function updateProfile({ updates }) {
+  const names = { name: 'name', phone_number: 'phoneNumber', campus: 'campus', admission_number: 'admissionNumber',
+    year_of_study: 'yearOfStudy', course: 'course', id_number: 'idNumber', student_email: 'studentEmail',
+    profile_picture_url: 'profilePictureUrl' }
+  const body = Object.fromEntries(Object.entries(updates).map(([key, value]) => [names[key] || key, value]))
+  return (await api('/users/me', { method: 'PATCH', body })).user
 }
 
-export async function uploadProfilePicture({ userId, file }) {
-  const ext = file.name.split('.').pop()
-  const path = `${userId}/profile.${ext}`
-  const { error: uploadError } = await supabase.storage.from('avatars').upload(path, file, { upsert: true })
-  if (uploadError) throw uploadError
-
-  const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path)
-  // cache-bust so the new image shows immediately instead of a stale cached version
-  const bustedUrl = `${urlData.publicUrl}?t=${Date.now()}`
-
-  await updateProfile({ userId, updates: { profile_picture_url: bustedUrl } })
-  return bustedUrl
+export async function uploadProfilePicture({ file }) {
+  const { uploadUrl, publicUrl } = await api('/users/me/avatar-upload', {
+    method: 'POST', body: { contentType: file.type, byteSize: file.size },
+  })
+  await uploadSignedFile(uploadUrl, file)
+  await updateProfile({ updates: { profile_picture_url: publicUrl } })
+  return `${publicUrl}?t=${Date.now()}`
 }

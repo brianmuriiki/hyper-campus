@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { supabase } from '../lib/supabase'
 import { useCurrentUser } from '../features/auth/useCurrentUser'
+import { getRoom } from '../features/discussion/api'
 import {
   useRoomMessages, useSendRoomMessage, useDeleteRoomMessage,
   useMuteUser, usePresence, useCloseRoom,
@@ -14,9 +14,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { TrashIconSmall } from '../components/PinIcon'
 
 async function fetchRoom(roomId) {
-  const { data, error } = await supabase.from('discussion_rooms').select('*').eq('id', roomId).single()
-  if (error) throw error
-  return data
+  return getRoom(roomId)
 }
 
 export default function RoomChat() {

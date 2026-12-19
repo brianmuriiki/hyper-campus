@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   getOrCreateAutoRoom, listRooms, createRoom, closeRoom, deleteRoom,
@@ -7,8 +7,8 @@ import {
   listPendingInvites, respondToInvite,
   startCallRecord, endCallRecord, listActiveCalls, getActiveCallForRoom,
 } from './api'
-import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/authStore'
+import { listPresence, touchPresence } from './api'
 
 export function useAutoRoom(enabled = true) {
   return useQuery({
@@ -53,34 +53,19 @@ export function useDeleteRoom(year, course) {
 }
 
 export function useRoomMessages(roomId) {
-  const queryClient = useQueryClient()
-
   const query = useQuery({
     queryKey: ['roomMessages', roomId],
     queryFn: () => listMessages(roomId),
     enabled: !!roomId,
+    refetchInterval: 3000,
   })
-
-  useEffect(() => {
-    if (!roomId) return
-    const channel = supabase
-      .channel(`room-messages-${roomId}-${crypto.randomUUID()}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'room_messages', filter: `room_id=eq.${roomId}` },
-        () => queryClient.invalidateQueries({ queryKey: ['roomMessages', roomId] })
-      )
-      .subscribe()
-    return () => supabase.removeChannel(channel)
-  }, [roomId, queryClient])
 
   return query
 }
 
 export function useSendRoomMessage(roomId) {
-  const userId = useAuthStore((s) => s.session?.user?.id)
   return useMutation({
-    mutationFn: (content) => sendRoomMessage({ roomId, userId, content }),
+    mutationFn: (content) => sendRoomMessage({ roomId, content }),
   })
 }
 
@@ -94,9 +79,8 @@ export function useDeleteRoomMessage(roomId) {
 
 export function useMuteUser(roomId) {
   const queryClient = useQueryClient()
-  const userId = useAuthStore((s) => s.session?.user?.id)
   return useMutation({
-    mutationFn: (targetUserId) => muteUser({ roomId, userId: targetUserId, mutedBy: userId }),
+    mutationFn: (targetUserId) => muteUser({ roomId, userId: targetUserId }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['roomMutes', roomId] }),
   })
 }
@@ -110,30 +94,14 @@ export function useUnmuteUser(roomId) {
 }
 
 export function usePresence(roomId, currentUser) {
-  const [onlineUsers, setOnlineUsers] = useState([])
-
+  const query = useQuery({ queryKey: ['roomPresence', roomId], queryFn: () => listPresence(roomId), enabled: !!roomId && !!currentUser, refetchInterval: 15000 })
   useEffect(() => {
     if (!roomId || !currentUser) return
-
-    const channel = supabase.channel(`presence-${roomId}-${crypto.randomUUID()}`, {
-      config: { presence: { key: currentUser.id } },
-    })
-
-    channel
-      .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState()
-        setOnlineUsers(Object.values(state).map((entries) => entries[0]))
-      })
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          await channel.track({ id: currentUser.id, name: currentUser.name })
-        }
-      })
-
-    return () => supabase.removeChannel(channel)
+    touchPresence(roomId).catch(() => {})
+    const timer = setInterval(() => touchPresence(roomId).catch(() => {}), 30000)
+    return () => clearInterval(timer)
   }, [roomId, currentUser])
-
-  return onlineUsers
+  return query.data || []
 }
 
 export function useCohortMembers(year, course) {
@@ -149,26 +117,12 @@ export function useAddRoomMembers() {
 }
 
 export function usePendingInvites(userId) {
-  const queryClient = useQueryClient()
-
   const query = useQuery({
     queryKey: ['roomInvites', userId],
     queryFn: () => listPendingInvites(userId),
     enabled: !!userId,
+    refetchInterval: 15000,
   })
-
-  useEffect(() => {
-    if (!userId) return
-    const channel = supabase
-      .channel(`invites-${userId}-${crypto.randomUUID()}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'room_invites', filter: `invited_user_id=eq.${userId}` },
-        () => queryClient.invalidateQueries({ queryKey: ['roomInvites', userId] })
-      )
-      .subscribe()
-    return () => supabase.removeChannel(channel)
-  }, [userId, queryClient])
 
   return query
 }
@@ -182,56 +136,31 @@ export function useRespondToInvite(userId) {
 }
 
 export function useActiveCalls(userId) {
-  const queryClient = useQueryClient()
-
   const query = useQuery({
     queryKey: ['activeCalls', userId],
     queryFn: listActiveCalls,
     enabled: !!userId,
+    refetchInterval: 10000,
   })
-
-  useEffect(() => {
-    if (!userId) return
-    const channel = supabase
-      .channel(`active-calls-${userId}-${crypto.randomUUID()}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_calls' }, () =>
-        queryClient.invalidateQueries({ queryKey: ['activeCalls', userId] })
-      )
-      .subscribe()
-    return () => supabase.removeChannel(channel)
-  }, [userId, queryClient])
 
   return query
 }
 
 export function useActiveCallForRoom(roomId) {
-  const queryClient = useQueryClient()
-
   const query = useQuery({
     queryKey: ['roomCall', roomId],
     queryFn: () => getActiveCallForRoom(roomId),
     enabled: !!roomId,
+    refetchInterval: 10000,
   })
-
-  useEffect(() => {
-    if (!roomId) return
-    const channel = supabase
-      .channel(`room-call-${roomId}-${crypto.randomUUID()}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_calls', filter: `room_id=eq.${roomId}` }, () =>
-        queryClient.invalidateQueries({ queryKey: ['roomCall', roomId] })
-      )
-      .subscribe()
-    return () => supabase.removeChannel(channel)
-  }, [roomId, queryClient])
 
   return query
 }
 
 export function useStartCall(roomId) {
   const queryClient = useQueryClient()
-  const userId = useAuthStore((s) => s.session?.user?.id)
   return useMutation({
-    mutationFn: (meetUrl) => startCallRecord({ roomId, userId, meetUrl }),
+    mutationFn: (meetUrl) => startCallRecord({ roomId, meetUrl }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['roomCall', roomId] }),
   })
 }

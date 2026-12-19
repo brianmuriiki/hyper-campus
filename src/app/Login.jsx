@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { api, saveSession } from '../lib/api'
+import { ingestionUrl } from '../lib/ingestionUrl'
 import { isRequired } from '../lib/validation'
 import { useAuthStore } from '../store/authStore'
 import AuthCard from '../components/AuthCard'
 import FormField from '../components/FormField'
-import { beginOnboarding, clearPendingOnboarding } from '../lib/onboarding'
+import { beginOnboarding } from '../lib/onboarding'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -15,6 +16,23 @@ export default function Login() {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const code = params.get('oauth_code')
+    const oauthError = params.get('oauth_error')
+    if (oauthError) setFormError(oauthError)
+    if (!code) return
+    setSubmitting(true)
+    api('/auth/google/exchange', { method: 'POST', body: { code } })
+      .then((session) => {
+        saveSession(session)
+        setSession(session)
+        navigate('/app/repository', { replace: true })
+      })
+      .catch((error) => setFormError(error.message || 'Google sign-in failed.'))
+      .finally(() => setSubmitting(false))
+  }, [navigate, setSession])
 
   function validate() {
     const next = {}
@@ -31,28 +49,15 @@ export default function Login() {
 
     setSubmitting(true)
     try {
-      const { data: resolvedEmail, error: resolveError } = await supabase.rpc(
-        'resolve_login_email',
-        { identifier }
-      )
-      if (resolveError || !resolvedEmail) {
-        setFormError('We could not find an account with that email.')
-        return
-      }
-
-      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-        email: resolvedEmail,
-        password,
-      })
-      if (signInError) {
-        setFormError('Incorrect email or password.')
-        return
-      }
+      const signInData = await api('/auth/login', { method: 'POST', body: { identifier, password } })
 
       // Sync the store immediately rather than waiting on the auth listener,
       // so the very next render of AppShell already sees a valid session.
-      setSession(signInData.session)
+      saveSession(signInData)
+      setSession(signInData)
       navigate('/app/repository', { replace: true })
+    } catch (error) {
+      setFormError(error.message || 'Incorrect email or password.')
     } finally {
       setSubmitting(false)
     }
@@ -60,14 +65,7 @@ export default function Login() {
 
   async function handleGoogle() {
     beginOnboarding()
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/app/repository` },
-    })
-    if (error) {
-      clearPendingOnboarding()
-      setFormError(error.message)
-    }
+    window.location.assign(ingestionUrl('/auth/google'))
   }
 
   return (

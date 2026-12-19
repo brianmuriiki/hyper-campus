@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { api, clearSession, readStoredSession } from '../lib/api'
 import { useAuthStore } from '../store/authStore'
 import { useCurrentUser } from '../features/auth/useCurrentUser'
 import { useUpdateProfile, useUploadProfilePicture } from '../features/profile/useProfile'
@@ -46,7 +46,9 @@ export default function Profile() {
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut()
+    const session = readStoredSession()
+    await api('/auth/logout', { method: 'POST', body: { refreshToken: session?.refreshToken } }).catch(() => {})
+    clearSession()
     setSession(null)
     navigate('/home', { replace: true })
   }

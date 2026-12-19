@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Room, RoomEvent, Track } from 'livekit-client'
 import { startCallRecord, endCallRecord } from './api'
 import { ingestionUrl } from '../../lib/ingestionUrl'
+import { getAccessToken } from '../../lib/api'
 
 export function useLiveKitCall(roomId, user) {
   const roomRef = useRef(null)
@@ -19,10 +20,10 @@ export function useLiveKitCall(roomId, user) {
     setError(null)
 
     try {
-      const res = await fetch(ingestionUrl('/livekit/token'), {
+      const res = await fetch(ingestionUrl('/calls/token'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ roomId, userId: user.id, userName: user.name }),
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}` },
+        body: JSON.stringify({ roomId }),
       })
 
       if (!res.ok) {

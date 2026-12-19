@@ -21,11 +21,12 @@ export default function InviteBell({ userId }) {
   }
 
   function handleDismiss(invite) {
-    respond.mutate({ inviteId: invite.id, status: 'dismissed' })
+    respond.mutate({ inviteId: invite.id, status: 'declined' })
   }
 
   function handleJoinCall(call) {
-    window.open(call.meet_url, '_blank')
+    if (call.meet_url) window.open(call.meet_url, '_blank')
+    else navigate(`/app/discussion/${call.room_id}`)
     setOpen(false)
   }
 
