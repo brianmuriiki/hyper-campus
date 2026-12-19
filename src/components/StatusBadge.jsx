@@ -5,7 +5,7 @@ const CONFIG = {
   failed: { label: 'Failed', className: 'badge-failed' },
 }
 
-export default function StatusBadge({ status }) {
+export default function StatusBadge({ status, title }) {
   const config = CONFIG[status] || CONFIG.pending
-  return <span className={`badge ${config.className}`}>{config.label}</span>
+  return <span className={`badge ${config.className}`} title={title || undefined}>{config.label}</span>
 }

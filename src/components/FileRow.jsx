@@ -18,7 +18,7 @@ export default function FileRow({ file, onView, onDelete }) {
         <span className="shrink-0 text-ink-soft">{ICONS[file.file_type] || <FileTextIcon />}</span>
         <span className="truncate text-sm text-ink hover:underline">{file.original_filename}</span>
       </button>
-      <StatusBadge status={file.ingestion_status} />
+      <StatusBadge status={file.ingestion_status} title={file.failure_reason} />
       <button
         onClick={() => onDelete(file)}
         aria-label="Delete file"
