@@ -1,4 +1,4 @@
-import { api, uploadSignedFile } from '../../lib/api'
+import { api, uploadApiFile } from '../../lib/api'
 import { MIME_TYPES_BY_EXTENSION } from '../../lib/fileTypes'
 
 export async function listUnits() {
@@ -24,7 +24,7 @@ export async function uploadFile({ file, unitId, onProgress }) {
     method: 'POST', body: { filename: file.name, contentType, byteSize: file.size },
   })
   try {
-    await uploadSignedFile(uploadUrl, file, onProgress, contentType)
+    await uploadApiFile(uploadUrl, file, onProgress, contentType)
     return (await api(`/files/${record.id}/complete`, { method: 'POST' })).file
   } catch (error) {
     await api(`/files/${record.id}`, { method: 'DELETE' }).catch(() => {})

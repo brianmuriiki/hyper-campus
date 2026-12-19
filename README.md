@@ -4,7 +4,7 @@ React/Vite client for the independent Hyper Campus API. It no longer connects di
 
 ## Local development
 
-1. Start PostgreSQL and an S3-compatible service (MinIO works locally).
+1. Start PostgreSQL with pgvector. Uploaded documents, chat attachments, and profile pictures are stored in PostgreSQL.
 2. Configure and start the API using [`../hyper-campus-api/README.md`](../hyper-campus-api/README.md).
 3. Copy `.env.example` to `.env` and set `VITE_API_URL` to the API's `/api/v1` URL.
 4. Install dependencies with `npm install`, then run `npm run dev`.

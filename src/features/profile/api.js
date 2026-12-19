@@ -1,4 +1,4 @@
-import { api, uploadSignedFile } from '../../lib/api'
+import { api, uploadApiFile } from '../../lib/api'
 
 export async function updateProfile({ updates }) {
   const names = { name: 'name', phone_number: 'phoneNumber', campus: 'campus', admission_number: 'admissionNumber',
@@ -9,10 +9,6 @@ export async function updateProfile({ updates }) {
 }
 
 export async function uploadProfilePicture({ file }) {
-  const { uploadUrl, publicUrl } = await api('/users/me/avatar-upload', {
-    method: 'POST', body: { contentType: file.type, byteSize: file.size },
-  })
-  await uploadSignedFile(uploadUrl, file)
-  await updateProfile({ updates: { profile_picture_url: publicUrl } })
-  return `${publicUrl}?t=${Date.now()}`
+  const result = await uploadApiFile('/users/me/avatar', file, undefined, file.type)
+  return `${result.publicUrl}?t=${Date.now()}`
 }

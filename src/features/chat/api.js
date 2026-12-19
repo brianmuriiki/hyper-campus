@@ -1,4 +1,4 @@
-import { api, uploadSignedFile } from '../../lib/api'
+import { api, uploadApiFile, fetchApiFile } from '../../lib/api'
 
 export async function listSessions() { return (await api('/chat/sessions')).sessions }
 export async function createSession({ unitId, model }) { return (await api('/chat/sessions', { method: 'POST', body: { unitId, model } })).session }
@@ -17,10 +17,11 @@ export async function uploadChatAttachment({ file, onProgress }) {
     pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation' }
   const contentType = typeByExt[ext] || file.type
   const response = await api('/chat/attachments', { method: 'POST', body: { filename: file.name, contentType, byteSize: file.size } })
-  await uploadSignedFile(response.uploadUrl, file, onProgress, contentType)
+  await uploadApiFile(response.uploadUrl, file, onProgress, contentType)
   return response.attachment
 }
 
 export async function getAttachmentSignedUrl(storageKey) {
-  return (await api(`/chat/attachments?key=${encodeURIComponent(storageKey)}`)).url
+  const blob = await fetchApiFile(`/chat/attachments/${encodeURIComponent(storageKey)}`)
+  return URL.createObjectURL(blob)
 }

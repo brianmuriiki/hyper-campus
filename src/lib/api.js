@@ -50,15 +50,39 @@ export async function api(path, options = {}) {
   return payload
 }
 
-export async function uploadSignedFile(url, file, onProgress, contentType = file.type) {
-  // XHR is used for upload progress; the URL is short-lived and scoped to one object.
-  await new Promise((resolve, reject) => {
+export async function uploadApiFile(path, file, onProgress, contentType = file.type) {
+  const send = (token) => new Promise((resolve, reject) => {
     const request = new XMLHttpRequest()
-    request.open('PUT', url)
-    request.setRequestHeader('Content-Type', contentType)
+    request.open('PUT', `${API_BASE}${path}`)
+    if (token) request.setRequestHeader('Authorization', `Bearer ${token}`)
+    request.setRequestHeader('Content-Type', contentType || 'application/octet-stream')
     request.upload.onprogress = (event) => { if (event.lengthComputable) onProgress?.(Math.round(event.loaded / event.total * 100)) }
-    request.onload = () => request.status >= 200 && request.status < 300 ? resolve() : reject(new Error(`Upload failed (${request.status})`))
+    request.onload = () => {
+      if (request.status < 200 || request.status >= 300) return reject(Object.assign(new Error(`Upload failed (${request.status})`), { status: request.status }))
+      try { resolve(request.responseText ? JSON.parse(request.responseText) : null) } catch { resolve(null) }
+    }
     request.onerror = () => reject(new Error('Upload connection failed.'))
     request.send(file)
   })
+  const session = readStoredSession()
+  try { return await send(session?.token) }
+  catch (error) {
+    if (error.status !== 401 || !session?.refreshToken) throw error
+    const next = await refreshSession()
+    if (!next?.token) throw error
+    return send(next.token)
+  }
+}
+
+export async function fetchApiFile(path) {
+  const headers = new Headers()
+  const session = readStoredSession()
+  if (session?.token) headers.set('Authorization', `Bearer ${session.token}`)
+  let response = await fetch(`${API_BASE}${path}`, { headers })
+  if (response.status === 401 && session?.refreshToken) {
+    const next = await refreshSession()
+    if (next?.token) response = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${next.token}` } })
+  }
+  if (!response.ok) throw new Error(`Download failed (${response.status})`)
+  return response.blob()
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { api, saveSession, uploadSignedFile } from '../lib/api'
+import { api, saveSession, uploadApiFile } from '../lib/api'
 import { ingestionUrl } from '../lib/ingestionUrl'
 import { isRequired, isValidEmail, isValidYear, passwordsMatch } from '../lib/validation'
 import { useAuthStore } from '../store/authStore'
@@ -80,11 +80,8 @@ export default function Register() {
 
       if (pictureFile) {
         try {
-          const { uploadUrl, publicUrl } = await api('/users/me/avatar-upload', {
-            method: 'POST', body: { contentType: pictureFile.type, byteSize: pictureFile.size },
-          })
-          await uploadSignedFile(uploadUrl, pictureFile, undefined, pictureFile.type)
-          const { user } = await api('/users/me', { method: 'PATCH', body: { profilePictureUrl: publicUrl } })
+          await uploadApiFile('/users/me/avatar', pictureFile, undefined, pictureFile.type)
+          const { user } = await api('/users/me')
           const updatedSession = { ...data, user }
           saveSession(updatedSession)
           setSession(updatedSession)
