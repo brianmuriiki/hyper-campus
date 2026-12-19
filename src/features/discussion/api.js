@@ -6,6 +6,7 @@ export async function closeRoom(roomId) { return api(`/discussions/rooms/${roomI
 export async function deleteRoom(roomId) { return api(`/discussions/rooms/${roomId}`,{method:'DELETE'}) }
 export async function getRoom(roomId) { return (await api(`/discussions/rooms/${roomId}`)).room }
 export async function listMessages(roomId) { return (await api(`/discussions/rooms/${roomId}/messages`)).messages }
+export async function markRoomMessagesRead(roomId) { return api(`/discussions/rooms/${roomId}/read`,{method:'POST'}) }
 export async function sendRoomMessage({roomId,content}) { return api(`/discussions/rooms/${roomId}/messages`,{method:'POST',body:{content}}) }
 export async function deleteRoomMessage(messageId) { return api(`/discussions/messages/${messageId}`,{method:'DELETE'}) }
 export async function muteUser({roomId,userId}) { return api(`/discussions/rooms/${roomId}/mutes`,{method:'POST',body:{userId}}) }

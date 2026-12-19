@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useCurrentUser } from '../features/auth/useCurrentUser'
-import { getRoom } from '../features/discussion/api'
+import { getRoom, markRoomMessagesRead } from '../features/discussion/api'
 import {
   useRoomMessages, useSendRoomMessage, useDeleteRoomMessage,
   useMuteUser, usePresence, useCloseRoom,
@@ -35,6 +35,7 @@ export default function RoomChat() {
   const scrollRef = useRef(null)
 
   const safeMessages = (messages || []).filter((m) => m && m.id)
+  const latestMessageId = safeMessages.at(-1)?.id
 
   const isModerator =
     room && user && (user.role === 'admin' ||
@@ -43,6 +44,16 @@ export default function RoomChat() {
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
+
+  useEffect(() => {
+    if (!roomId || !latestMessageId) return
+    const markVisibleRoomRead = () => {
+      if (document.visibilityState === 'visible') markRoomMessagesRead(roomId).catch(() => {})
+    }
+    markVisibleRoomRead()
+    document.addEventListener('visibilitychange', markVisibleRoomRead)
+    return () => document.removeEventListener('visibilitychange', markVisibleRoomRead)
+  }, [roomId, latestMessageId])
 
   function handleSend(e) {
     e.preventDefault()
@@ -89,6 +100,15 @@ export default function RoomChat() {
                 <div className={isOwn ? 'msg-user' : 'msg-ai'}>
                   <p className="text-sm leading-relaxed">{m.content}</p>
                 </div>
+                {isOwn && (
+                  <p
+                    className={`mt-1 text-xs leading-none ${m.read_by?.length ? 'text-blue-600' : 'text-ink-soft'}`}
+                    title={m.read_by?.length ? `Read by ${m.read_by.map((reader) => reader.name).join(', ')}` : 'Unread'}
+                    aria-label={m.read_by?.length ? `Read by ${m.read_by.map((reader) => reader.name).join(', ')}` : 'Unread'}
+                  >
+                    {m.read_by?.length ? '✓✓' : '✓'}
+                  </p>
+                )}
                 <div className="msg-actions">
                   {(isOwn || isModerator) && (
                     <button onClick={() => setPendingDeleteMessage(m)} className="icon-btn" aria-label="Delete message"><TrashIconSmall /></button>
