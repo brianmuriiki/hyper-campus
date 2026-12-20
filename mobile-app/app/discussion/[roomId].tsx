@@ -9,7 +9,7 @@ import { Loading } from '@/components/FeatureUI';
 type Message = { id: string; user_id: string; content: string; created_at: string; users?: { name: string }; read_by?: { id: string }[] };
 type Room = { id: string; name: string; closed: boolean; type: string; created_by: string; user_role?: string; year?: number; course?: string; moderator_scope?: { year?: number; course?: string } | null };
 export default function DiscussionRoomScreen() {
-  const { roomId } = useLocalSearchParams<{ roomId: string }>(); const user = useAuthStore((s) => s.user); const [draft, setDraft] = useState(''); const [sending, setSending] = useState(false); const [meetOpen, setMeetOpen] = useState(false); const [meetUrl, setMeetUrl] = useState(''); const list = useRef<FlatList>(null);
+  const { roomId, createMeet } = useLocalSearchParams<{ roomId: string; createMeet?: string }>(); const user = useAuthStore((s) => s.user); const [draft, setDraft] = useState(''); const [sending, setSending] = useState(false); const [meetOpen, setMeetOpen] = useState(false); const [meetUrl, setMeetUrl] = useState(''); const list = useRef<FlatList>(null); const autoMeetStarted = useRef(false);
   const roomQuery = useQuery({ queryKey: ['discussion-room', roomId], queryFn: async () => (await apiRequest<{ room: Room }>(`/discussions/rooms/${roomId}`)).room });
   const messages = useQuery({ queryKey: ['discussion-messages', roomId], queryFn: async () => (await apiRequest<{ messages: Message[] }>(`/discussions/rooms/${roomId}/messages`)).messages, refetchInterval: 4000 });
   useEffect(() => { void apiRequest(`/discussions/rooms/${roomId}/read`, { method: 'POST' }).catch(() => {}); void apiRequest(`/discussions/rooms/${roomId}/presence`, { method: 'POST' }).catch(() => {}); }, [roomId, messages.data?.length]);
@@ -17,6 +17,7 @@ export default function DiscussionRoomScreen() {
   const send = async () => { const content = draft.trim(); if (!content || sending) return; setSending(true); setDraft(''); try { await apiRequest(`/discussions/rooms/${roomId}/messages`, { method: 'POST', body: JSON.stringify({ content }) }); await messages.refetch(); } catch (e) { setDraft(content); Alert.alert('Message not sent', e instanceof Error ? e.message : 'Please try again.'); } finally { setSending(false); } };
   const call = useQuery({ queryKey: ['discussion-call', roomId], queryFn: async () => (await apiRequest<{ call: { meet_url?: string | null; started_by: string; users?: { name?: string } } | null }>(`/discussions/rooms/${roomId}/call`)).call, refetchInterval: 12000 });
   const startCall = async () => { try { await Linking.openURL('https://meet.google.com/new'); setMeetOpen(true); } catch { setMeetOpen(true); } };
+  useEffect(() => { if (createMeet === '1' && roomQuery.data && !autoMeetStarted.current) { autoMeetStarted.current = true; void startCall(); } }, [createMeet, roomQuery.data]);
   const shareCall = async () => { try { await apiRequest(`/discussions/rooms/${roomId}/call`, { method: 'POST', body: JSON.stringify({ meetUrl: meetUrl.trim() }) }); setMeetOpen(false); setMeetUrl(''); await call.refetch(); } catch (e) { Alert.alert('Could not share call', e instanceof Error ? e.message : 'Paste a valid Google Meet link.'); } };
   const endCall = async () => { try { await apiRequest(`/discussions/rooms/${roomId}/call`, { method: 'DELETE' }); await call.refetch(); } catch (e) { Alert.alert('Could not end call', e instanceof Error ? e.message : 'Please try again.'); } };
   if (roomQuery.isLoading || !roomQuery.data) return <Loading />;
@@ -43,7 +44,7 @@ export default function DiscussionRoomScreen() {
         {call.data?.meet_url ? <>
           <Pressable onPress={() => void Linking.openURL(call.data!.meet_url!)} style={{ padding: 8 }}><Text style={{ color: '#46754D', fontFamily: FONTS.bodyMedium }}>Join</Text></Pressable>
           {call.data.started_by === user?.id || user?.role === 'admin' ? <Pressable onPress={() => Alert.alert('End call?', 'The link will be removed for everyone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'End call', style: 'destructive', onPress: () => void endCall() }])} style={{ padding: 5 }}><Text style={{ color: '#A63838', fontSize: 12 }}>End</Text></Pressable> : null}
-        </> : <Pressable onPress={() => void startCall()} style={{ padding: 8 }}><Text style={{ color: COLORS.navy, fontFamily: FONTS.bodyMedium }}>Call</Text></Pressable>}
+        </> : <Pressable onPress={() => void startCall()} style={{ padding: 8 }}><Text style={{ color: COLORS.navy, fontFamily: FONTS.bodyMedium }}>＋ Meet</Text></Pressable>}
         {room.type === 'custom' && (room.created_by === user?.id || canModerateRoom) ? <Pressable onPress={manageRoom} style={{ padding: 8 }}><Text style={{ color: COLORS.navy, fontFamily: FONTS.bodyMedium }}>•••</Text></Pressable> : null}
       </View>
       <FlatList ref={list} data={messages.data || []} keyExtractor={(m) => m.id} contentContainerStyle={{ padding: 12, flexGrow: 1 }} renderItem={({ item }) => {
