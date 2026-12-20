@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiRequest } from '@/src/api/client';
 import { useAuthStore } from '@/src/store/auth';
 import { FONTS } from '@/constants/theme';
@@ -38,6 +39,7 @@ export default function DiscussionRoomScreen() {
   ]);
   const canModerateRoom = user?.role === 'admin' || (user?.role === 'moderator' && Number(room.moderator_scope?.year) === Number(room.year) && room.moderator_scope?.course?.toLowerCase() === room.course?.toLowerCase());
   return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.surface }}>
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.surface }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={{ padding: 12, borderBottomWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center' }}>
         <Pressable onPress={() => router.back()} style={{ padding: 7 }}><Text style={{ fontSize: 20, color: colors.navy }}>‹</Text></Pressable>
@@ -60,5 +62,6 @@ export default function DiscussionRoomScreen() {
     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', padding: 10, backgroundColor: colors.surfaceRaised, borderTopWidth: 1, borderColor: colors.border }}><TextInput multiline editable={!room.closed} value={draft} onChangeText={setDraft} placeholder={room.closed ? 'This room is closed' : 'Write a message…'} placeholderTextColor={colors.textSoft} style={{ flex: 1, maxHeight: 110, borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 12, color: colors.navy }} /><Pressable disabled={room.closed || sending || !draft.trim()} onPress={() => void send()} style={{ backgroundColor: colors.navy, borderRadius: 13, padding: 13, opacity: room.closed ? 0.5 : 1 }}><Text style={{ color: '#fff', fontFamily: FONTS.bodyMedium }}>Send</Text></Pressable></View>
     <Modal transparent visible={meetOpen} animationType="fade" onRequestClose={() => setMeetOpen(false)}><View style={{ flex: 1, backgroundColor: '#0007', justifyContent: 'center', padding: 22 }}><View style={{ backgroundColor: colors.surface, borderRadius: 18, padding: 19 }}><Text style={{ color: colors.navy, fontFamily: FONTS.display, fontSize: 18 }}>Share your Google Meet</Text><Text style={{ color: colors.textSoft, fontFamily: FONTS.body, marginTop: 5, marginBottom: 14 }}>Create a meeting, then paste its link here for your room.</Text><TextInput value={meetUrl} onChangeText={setMeetUrl} autoCapitalize="none" keyboardType="url" placeholder="https://meet.google.com/…" placeholderTextColor={colors.textSoft} style={{ backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderWidth: 1, borderRadius: 11, padding: 12, color: colors.navy, marginBottom: 12 }} /><Pressable onPress={() => void shareCall()} style={{ backgroundColor: colors.navy, borderRadius: 11, padding: 13, alignItems: 'center' }}><Text style={{ color: '#fff', fontFamily: FONTS.bodyMedium }}>Share with room</Text></Pressable><Pressable onPress={() => setMeetOpen(false)} style={{ alignItems: 'center', padding: 12 }}><Text style={{ color: colors.textSoft }}>Cancel</Text></Pressable></View></View></Modal>
     </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

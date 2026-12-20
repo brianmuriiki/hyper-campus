@@ -1,8 +1,10 @@
 import { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function KeyboardScreen({ children }: { children: ReactNode }) {
   return (
+    <SafeAreaView edges={['top']} style={styles.safeArea}>
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -18,10 +20,12 @@ export function KeyboardScreen({ children }: { children: ReactNode }) {
         {children}
       </ScrollView>
     </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: '#F7F4EC' },
   container: { flex: 1, backgroundColor: '#F7F4EC' },
   scroll: { flex: 1 },
   content: { flexGrow: 1, paddingBottom: 22 },

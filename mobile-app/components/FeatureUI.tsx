@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FONTS } from '@/constants/theme';
 import { useAppColors } from '@/components/useAppColors';
@@ -7,7 +8,7 @@ export function Page({ title, eyebrow, children, right }: { title: string; eyebr
   const colors = useAppColors();
   const { width } = useWindowDimensions();
   const horizontal = Math.max(16, Math.min(24, width * 0.055));
-  return <View style={{ flex: 1, backgroundColor: colors.surface, paddingHorizontal: horizontal, paddingTop: width < 360 ? 18 : 25 }}><View style={styles.heading}><View style={{ flex: 1, minWidth: 0 }}>{eyebrow ? <Text numberOfLines={1} style={[styles.eyebrow, { color: colors.textSoft }]}>{eyebrow}</Text> : null}<Text numberOfLines={2} style={[styles.title, { color: colors.navy }]}>{title}</Text></View>{right}</View>{children}</View>;
+  return <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.surface }}><View style={{ flex: 1, paddingHorizontal: horizontal, paddingTop: width < 360 ? 16 : 20 }}><View style={styles.heading}><View style={{ flex: 1, minWidth: 0 }}>{eyebrow ? <Text numberOfLines={1} style={[styles.eyebrow, { color: colors.textSoft }]}>{eyebrow}</Text> : null}<Text numberOfLines={2} style={[styles.title, { color: colors.navy }]}>{title}</Text></View>{right}</View>{children}</View></SafeAreaView>;
 }
 export function Card({ children, onPress, onLongPress, onDelete }: { children: ReactNode; onPress?: () => void; onLongPress?: () => void; onDelete?: () => void }) {
   const colors = useAppColors();
