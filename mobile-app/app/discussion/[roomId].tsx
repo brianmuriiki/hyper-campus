@@ -39,7 +39,7 @@ export default function DiscussionRoomScreen() {
   ]);
   const canModerateRoom = user?.role === 'admin' || (user?.role === 'moderator' && Number(room.moderator_scope?.year) === Number(room.year) && room.moderator_scope?.course?.toLowerCase() === room.course?.toLowerCase());
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.surface }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.surface }}>
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.surface }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={{ padding: 12, borderBottomWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center' }}>
         <Pressable onPress={() => router.back()} style={{ padding: 7 }}><Text style={{ fontSize: 20, color: colors.navy }}>‹</Text></Pressable>

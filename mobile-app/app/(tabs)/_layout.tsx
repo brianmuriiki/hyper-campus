@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { FONTS } from '@/constants/theme';
 import { useAppColors } from '@/components/useAppColors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect } from 'expo-router';
 import { ActivityIndicator, Platform, View, useWindowDimensions, type ColorValue } from 'react-native';
 import { useAuthStore, isProfileComplete } from '@/src/store/auth';
@@ -20,7 +21,7 @@ function TabIcon({ name, color, size, focused }: { name: keyof typeof tabIcons; 
 }
 
 export default function TabLayout() {
-  const { ready, user } = useAuthStore(); const colors = useAppColors(); const { width } = useWindowDimensions(); const showLabels = width >= 390;
+  const { ready, user } = useAuthStore(); const colors = useAppColors(); const insets = useSafeAreaInsets(); const { width } = useWindowDimensions(); const showLabels = width >= 390;
   if (!ready) return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.surface }}><ActivityIndicator color={colors.navy} /></View>;
   if (!user) return <Redirect href="/login" />;
   if (!isProfileComplete(user)) return <Redirect href="/complete-profile" />;
@@ -36,9 +37,9 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: colors.surfaceRaised,
           borderTopColor: colors.border,
-          height: Platform.OS === 'ios' ? (showLabels ? 67 : 58) : (showLabels ? 62 : 54),
+          height: (Platform.OS === 'ios' ? (showLabels ? 58 : 50) : (showLabels ? 54 : 46)) + insets.bottom,
           paddingTop: showLabels ? 5 : 8,
-          paddingBottom: Platform.OS === 'ios' ? 8 : 5,
+          paddingBottom: (Platform.OS === 'ios' ? 8 : 5) + insets.bottom,
           elevation: 0,
           shadowOpacity: 0,
         },

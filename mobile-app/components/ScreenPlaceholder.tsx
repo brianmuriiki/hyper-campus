@@ -11,7 +11,7 @@ type ScreenPlaceholderProps = {
 export default function ScreenPlaceholder({ title, description }: ScreenPlaceholderProps) {
   const colors = useAppColors(); const styles = createStyles(colors);
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.content}>
         <Text style={styles.brand}>HYPER CAMPUS</Text>
         <Text style={styles.title}>{title}</Text>
