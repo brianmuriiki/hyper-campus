@@ -1,0 +1,13 @@
+import { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { COLORS, FONTS } from '@/constants/theme';
+
+export function Page({ title, eyebrow, children, right }: { title: string; eyebrow?: string; children: ReactNode; right?: ReactNode }) {
+  return <View style={ui.page}><View style={ui.heading}>{<View style={{ flex: 1 }}>{eyebrow ? <Text style={ui.eyebrow}>{eyebrow}</Text> : null}<Text style={ui.title}>{title}</Text></View>}{right}</View>{children}</View>;
+}
+export function Card({ children, onPress, onLongPress }: { children: ReactNode; onPress?: () => void; onLongPress?: () => void }) { return <Pressable disabled={!onPress && !onLongPress} onPress={onPress} onLongPress={onLongPress} style={ui.card}>{children}</Pressable>; }
+export function PrimaryAction({ label, onPress }: { label: string; onPress: () => void }) { return <Pressable onPress={onPress} style={ui.action}><Text style={ui.actionText}>{label}</Text></Pressable>; }
+export function Loading() { return <View style={ui.center}><ActivityIndicator color={COLORS.navy} /></View>; }
+export function Empty({ title, detail, action }: { title: string; detail: string; action?: ReactNode }) { return <View style={ui.empty}><Text style={ui.emptyTitle}>{title}</Text><Text style={ui.detail}>{detail}</Text>{action}</View>; }
+export function Label({ children }: { children: string }) { return <Text style={ui.label}>{children}</Text>; }
+export const ui = StyleSheet.create({ page: { flex: 1, backgroundColor: COLORS.surface, paddingHorizontal: 18, paddingTop: 24 }, heading: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 }, eyebrow: { color: COLORS.textSoft, fontFamily: FONTS.bodyMedium, letterSpacing: 1.2, fontSize: 11, marginBottom: 5 }, title: { color: COLORS.navy, fontFamily: FONTS.display, fontSize: 28 }, card: { backgroundColor: COLORS.surfaceRaised, borderRadius: 15, borderColor: COLORS.border, borderWidth: 1, padding: 16, marginBottom: 12 }, action: { backgroundColor: COLORS.navy, borderRadius: 12, paddingVertical: 13, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }, actionText: { color: '#fff', fontFamily: FONTS.bodyMedium, fontSize: 14 }, center: { flex: 1, alignItems: 'center', justifyContent: 'center' }, empty: { backgroundColor: COLORS.surfaceRaised, borderRadius: 16, borderWidth: 1, borderColor: COLORS.border, padding: 22, alignItems: 'center', marginTop: 16 }, emptyTitle: { color: COLORS.navy, fontFamily: FONTS.display, fontSize: 17, textAlign: 'center' }, detail: { color: COLORS.textSoft, fontFamily: FONTS.body, fontSize: 14, lineHeight: 20, textAlign: 'center', marginVertical: 7 }, label: { color: COLORS.textSoft, fontFamily: FONTS.bodyMedium, fontSize: 12 } });
