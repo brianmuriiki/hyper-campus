@@ -9,9 +9,9 @@ export function Page({ title, eyebrow, children, right }: { title: string; eyebr
   const horizontal = Math.max(16, Math.min(24, width * 0.055));
   return <View style={{ flex: 1, backgroundColor: colors.surface, paddingHorizontal: horizontal, paddingTop: width < 360 ? 18 : 25 }}><View style={styles.heading}><View style={{ flex: 1, minWidth: 0 }}>{eyebrow ? <Text numberOfLines={1} style={[styles.eyebrow, { color: colors.textSoft }]}>{eyebrow}</Text> : null}<Text numberOfLines={2} style={[styles.title, { color: colors.navy }]}>{title}</Text></View>{right}</View>{children}</View>;
 }
-export function Card({ children, onPress, onLongPress }: { children: ReactNode; onPress?: () => void; onLongPress?: () => void }) {
+export function Card({ children, onPress, onLongPress, onDelete }: { children: ReactNode; onPress?: () => void; onLongPress?: () => void; onDelete?: () => void }) {
   const colors = useAppColors();
-  return <Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress && !onLongPress} onPress={onPress} onLongPress={onLongPress} style={({ pressed }) => [styles.card, { backgroundColor: colors.surfaceRaised, shadowColor: colors.navy }, pressed && onPress && styles.cardPressed]}><View style={[styles.cardAccent, { backgroundColor: colors.yellow }]} /><View style={styles.cardContent}>{children}</View>{onPress ? <Text style={[styles.cardArrow, { color: colors.textSoft }]}>›</Text> : null}</Pressable>;
+  return <View style={[styles.card, { backgroundColor: colors.surfaceRaised, shadowColor: colors.navy }]}><View style={[styles.cardAccent, { backgroundColor: colors.yellow }]} /><Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress && !onLongPress} onPress={onPress} onLongPress={onLongPress} style={({ pressed }) => [styles.cardContent, pressed && onPress && styles.cardPressed]}>{children}</Pressable>{onDelete ? <Pressable accessibilityRole="button" accessibilityLabel="Delete" onPress={onDelete} hitSlop={6} style={styles.cardDelete}><Text style={[styles.deleteText, { color: colors.danger }]}>Delete</Text></Pressable> : onPress ? <Text style={[styles.cardArrow, { color: colors.textSoft }]}>›</Text> : null}</View>;
 }
 export function PrimaryAction({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   const colors = useAppColors();
@@ -33,6 +33,8 @@ const styles = StyleSheet.create({
   cardAccent: { width: 4 },
   cardContent: { flex: 1, minWidth: 0, paddingVertical: 17, paddingHorizontal: 16 },
   cardArrow: { alignSelf: 'center', fontSize: 25, paddingHorizontal: 12, marginTop: -3 },
+  cardDelete: { alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 12 },
+  deleteText: { fontFamily: FONTS.bodyMedium, fontSize: 12 },
   action: { borderRadius: 14, paddingVertical: 14, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', minHeight: 48 },
   actionText: { color: '#fff', fontFamily: FONTS.bodyMedium, fontSize: 14 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
