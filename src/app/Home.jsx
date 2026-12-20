@@ -15,6 +15,9 @@ export default function Home() {
           <Link to="/login" className="text-sm font-medium text-ink-soft hover:text-ink">
             Log in
           </Link>
+          <a href="#download" className="hidden text-sm font-medium text-ink-soft hover:text-ink sm:inline">
+            Download app
+          </a>
           <Link
             to="/register"
             className="rounded-md bg-fill px-4 py-2 text-sm font-medium text-on-fill transition-colors hover:opacity-90"
@@ -112,6 +115,28 @@ export default function Home() {
             rotate={1}
             icon={<ChartIcon />}
           />
+        </div>
+      </section>
+
+      <section id="download" className="border-y border-line bg-paper-raised py-16 md:py-20">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 md:flex-row md:items-center md:justify-between lg:px-10">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-ink-soft">Hyper Campus for Android</p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+              Take your study space with you.
+            </h2>
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-soft">
+              Download the Android app to access your notes, AI study chat, and campus discussions on the go.
+            </p>
+          </div>
+          <a
+            href={androidApkUrl}
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-md bg-fill px-6 py-3.5 text-sm font-semibold text-on-fill transition-colors hover:opacity-90 md:self-center"
+            aria-label="Download the Hyper Campus Android app, APK version 1.0.0"
+          >
+            <DownloadIcon />
+            Download Android app
+          </a>
         </div>
       </section>
 
