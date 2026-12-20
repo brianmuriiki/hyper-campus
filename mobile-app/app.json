@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hyper Campus",
     "slug": "hyper-campus",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "runtimeVersion": {
       "policy": "appVersion"
@@ -21,6 +21,7 @@
     },
     "android": {
       "package": "com.hypercampus.mobile",
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#F7F4EC",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

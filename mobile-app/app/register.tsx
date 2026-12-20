@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Alert } from 'react-native';
 import { ActionButton, AuthFrame, Field, InlineLink } from '@/components/AuthUI';
+import { KeyboardScreen } from '@/components/KeyboardScreen';
 import { useAuthStore } from '@/src/store/auth';
 import { isValidEmail, isValidPhoneNumber, normalizePhoneNumber } from '@/src/validation';
 
@@ -22,7 +23,7 @@ export default function RegisterScreen() {
     finally { setBusy(false); }
   };
   const google = async () => { setBusy(true); try { await loginWithGoogle(); router.replace('/complete-profile'); } catch (e) { Alert.alert('Google sign-in failed', e instanceof Error ? e.message : 'Please try again.'); } finally { setBusy(false); } };
-  return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView keyboardShouldPersistTaps="handled"><AuthFrame title="Join your campus" subtitle="Create your account with your student details. You can sign in with either email address later.">
+  return <KeyboardScreen><AuthFrame title="Join your campus" subtitle="Create your account with your student details. You can sign in with either email address later.">
     <ActionButton label="Continue with Google" secondary busy={busy} onPress={() => void google()} />
     <Field label="Full name" value={form.name} onChangeText={(v) => update('name', v)} autoCapitalize="words" textContentType="name" placeholder="Your full name" />
     <Field label="Email address" value={form.email} onChangeText={(v) => update('email', v)} keyboardType="email-address" textContentType="emailAddress" placeholder="you@example.com" />
@@ -36,5 +37,5 @@ export default function RegisterScreen() {
     <Field label="Password (8+ characters)" value={form.password} onChangeText={(v) => update('password', v)} secureTextEntry textContentType="newPassword" placeholder="Create a password" />
     <ActionButton label="Create account" busy={busy} onPress={() => void submit()} />
     <InlineLink onPress={() => router.replace('/login')}>Already have an account? Sign in</InlineLink>
-  </AuthFrame></ScrollView></KeyboardAvoidingView>;
+  </AuthFrame></KeyboardScreen>;
 }

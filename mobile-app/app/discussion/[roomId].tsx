@@ -35,7 +35,7 @@ export default function DiscussionRoomScreen() {
   ]);
   const canModerateRoom = user?.role === 'admin' || (user?.role === 'moderator' && Number(room.moderator_scope?.year) === Number(room.year) && room.moderator_scope?.course?.toLowerCase() === room.course?.toLowerCase());
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: COLORS.surface }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: COLORS.surface }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={{ padding: 12, borderBottomWidth: 1, borderColor: COLORS.border, flexDirection: 'row', alignItems: 'center' }}>
         <Pressable onPress={() => router.back()} style={{ padding: 7 }}><Text style={{ fontSize: 20, color: COLORS.navy }}>‹</Text></Pressable>
         <View style={{ flex: 1, marginLeft: 6 }}><Text numberOfLines={1} style={{ color: COLORS.navy, fontFamily: FONTS.display, fontSize: 17 }}>{room.name}</Text><Text style={{ color: COLORS.textSoft, fontFamily: FONTS.body, fontSize: 11 }}>{room.closed ? 'Closed room' : 'Cohort discussion'}</Text></View>

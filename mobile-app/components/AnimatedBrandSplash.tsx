@@ -71,7 +71,7 @@ export function AnimatedBrandSplash() {
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     zIndex: 20,
     alignItems: 'center',
     justifyContent: 'center',
