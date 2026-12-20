@@ -1,7 +1,7 @@
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { create } from 'zustand';
-import { API_BASE_URL, apiRequest, getApiAccessToken, setApiAccessToken } from '@/src/api/client';
+import { API_BASE_URL, OAUTH_BASE_URL, apiRequest, getApiAccessToken, setApiAccessToken } from '@/src/api/client';
 import { clearRefreshToken, getRefreshToken, setRefreshToken } from '@/src/auth/tokenStorage';
 
 export type User = {
@@ -65,7 +65,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   loginWithGoogle: async () => {
     // Keep this identical to MOBILE_OAUTH_REDIRECT_URI on the API.
     const redirectUri = 'hypercampus://auth';
-    const authUrl = `${API_BASE_URL}/auth/google?redirect_uri=${encodeURIComponent(redirectUri)}`;
+    const authUrl = `${OAUTH_BASE_URL}/auth/google?redirect_uri=${encodeURIComponent(redirectUri)}`;
     const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
     if (result.type !== 'success' || !result.url) {
       if (result.type === 'cancel' || result.type === 'dismiss') throw new Error('Google sign-in was cancelled.');

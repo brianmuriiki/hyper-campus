@@ -12,7 +12,7 @@ For a physical device talking to a local API, replace the public URL with the co
 
 The current app includes email/password sign in and registration, secure session restoration, profile editing and photo upload, a repository with unit and study file upload, AI chat with file attachments, cohort discussion rooms with read receipts and Google Meet links, study time analysis, campus notifications, and basic admin account and announcement tools. All signed-in screens use the shared Express API.
 
-For native Google sign-in, the mobile app returns through the `hypercampus://auth` scheme after the API exchanges Google's code. Keep `GOOGLE_REDIRECT_URI` pointed at `https://hyper-campus-service.onrender.com/api/v1/auth/google/callback` and keep that exact URL in Google Console's authorized redirect URIs. The API accepts `MOBILE_OAUTH_REDIRECT_URI=hypercampus://auth`; that is the default if the variable is omitted. Use an Expo development build or store build for Google sign-in, since Expo Go does not register the app's custom scheme.
+For native Google sign-in, the mobile app opens the Vercel-proxied API URL and returns through the `hypercampus://auth` scheme after the API exchanges Google's code. Set `EXPO_PUBLIC_OAUTH_URL=https://hyper-campus.vercel.app/api/v1` if overriding the default. Set the API's `GOOGLE_WEB_REDIRECT_URI` to `https://hyper-campus.vercel.app/api/v1/auth/google/callback` and register it in Google Console. The API accepts `MOBILE_OAUTH_REDIRECT_URI=hypercampus://auth`; that is the default if the variable is omitted. Use an Expo development build or store build for Google sign-in, since Expo Go does not register the app's custom scheme.
 
 ## App updates
 

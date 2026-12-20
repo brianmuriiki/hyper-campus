@@ -4,6 +4,8 @@ const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL;
 
 export const API_BASE_URL = (configuredApiUrl || 'https://hyper-campus-service.onrender.com/api/v1')
   .replace(/\/$/, '');
+export const OAUTH_BASE_URL = (process.env.EXPO_PUBLIC_OAUTH_URL || 'https://hyper-campus.vercel.app/api/v1')
+  .replace(/\/$/, '');
 let currentAccessToken: string | null = null;
 export function setApiAccessToken(token: string | null) { currentAccessToken = token; }
 export function getApiAccessToken() { return currentAccessToken; }
