@@ -3,6 +3,8 @@ import Logo from '../components/Logo'
 import FeatureCard from '../components/FeatureCard'
 import ThemeToggle from '../components/ThemeToggle'
 
+const androidApkUrl = 'https://expo.dev/artifacts/eas/EFDiJqzkZ0qIcYqqEMSQWbG-ew3VnTp-Ee3RtbFg4Bw.apk'
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-paper text-ink">
@@ -41,13 +43,21 @@ export default function Home() {
             and revise alongside classmates in your course. Every answer points back to the
             page it came from.
           </p>
-          <div className="animate-fade-up mt-8 flex items-center gap-6 opacity-0 [animation-delay:200ms]">
+          <div className="animate-fade-up mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 opacity-0 [animation-delay:200ms]">
             <Link
               to="/register"
               className="rounded-md bg-fill px-5 py-3 text-sm font-medium text-on-fill transition-colors hover:opacity-90"
             >
               Create your account
             </Link>
+            <a
+              href={androidApkUrl}
+              className="inline-flex items-center gap-2 rounded-md border border-line bg-paper-raised px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-ink-soft"
+              aria-label="Download the Hyper Campus Android app, APK version 1.0.0"
+            >
+              <DownloadIcon />
+              Download Android app
+            </a>
             <a href="#how-it-works" className="text-sm font-medium text-ink underline decoration-highlighter decoration-2 underline-offset-4">
               See how it works
             </a>
@@ -173,6 +183,15 @@ function ChartIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <path d="M4 20V10M12 20V4M20 20v-7" />
+    </svg>
+  )
+}
+
+function DownloadIcon() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
+      <path d="M5 17v3h14v-3" />
     </svg>
   )
 }
