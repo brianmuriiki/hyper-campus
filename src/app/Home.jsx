@@ -3,7 +3,7 @@ import Logo from '../components/Logo'
 import FeatureCard from '../components/FeatureCard'
 import ThemeToggle from '../components/ThemeToggle'
 
-const androidApkUrl = 'https://expo.dev/artifacts/eas/EFDiJqzkZ0qIcYqqEMSQWbG-ew3VnTp-Ee3RtbFg4Bw.apk'
+const androidApkUrl = 'https://github.com/brianmuriiki/hyper-campus/releases/download/mobile-v1.0.0/Hyper-Campus-Android-v1.0.0.apk'
 
 export default function Home() {
   return (
