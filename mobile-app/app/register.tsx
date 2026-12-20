@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { ActionButton, AuthFrame, Field, InlineLink } from '@/components/AuthUI';
 import { useAuthStore } from '@/src/store/auth';
+import { isValidEmail, isValidPhoneNumber, normalizePhoneNumber } from '@/src/validation';
 
 const initial = { name: '', email: '', studentEmail: '', campus: '', admissionNumber: '', yearOfStudy: '', course: '', phoneNumber: '', idNumber: '', password: '' };
 export default function RegisterScreen() {
@@ -11,9 +12,12 @@ export default function RegisterScreen() {
   const submit = async () => {
     if (Object.entries(form).some(([key, value]) => key !== 'studentEmail' && !value.trim())) return Alert.alert('Complete your details', 'Please fill in each required field.');
     if (form.password.length < 8) return Alert.alert('Password is too short', 'Use at least 8 characters.');
+    if (!isValidEmail(form.email)) return Alert.alert('Check your email address', 'Enter an email with a valid domain, such as name@gmail.com.');
+    if (form.studentEmail.trim() && !isValidEmail(form.studentEmail)) return Alert.alert('Check your student email', 'Enter a valid student email address with a valid domain.');
+    if (!isValidPhoneNumber(form.phoneNumber)) return Alert.alert('Check your phone number', 'Enter 10 to 14 digits. You can include a leading +, spaces, or hyphens.');
     if (!/^[1-8]$/.test(form.yearOfStudy)) return Alert.alert('Check your year of study', 'Enter a year from 1 to 8.');
     setBusy(true);
-    try { await register({ ...form, yearOfStudy: Number(form.yearOfStudy) }); router.replace('/(tabs)'); }
+    try { await register({ ...form, email: form.email.trim().toLowerCase(), studentEmail: form.studentEmail.trim().toLowerCase(), phoneNumber: normalizePhoneNumber(form.phoneNumber), yearOfStudy: Number(form.yearOfStudy) }); router.replace('/(tabs)'); }
     catch (e) { Alert.alert('Account creation failed', e instanceof Error ? e.message : 'Please try again.'); }
     finally { setBusy(false); }
   };
