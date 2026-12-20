@@ -65,7 +65,7 @@ export default function Login() {
 
   async function handleGoogle() {
     beginOnboarding()
-    window.location.assign(ingestionUrl('/auth/google'))
+    window.location.assign('/api/v1/auth/google')
   }
 
   return (
