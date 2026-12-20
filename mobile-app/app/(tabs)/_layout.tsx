@@ -1,8 +1,9 @@
 import { Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { COLORS, FONTS } from '@/constants/theme';
+import { FONTS } from '@/constants/theme';
+import { useAppColors } from '@/components/useAppColors';
 import { Redirect } from 'expo-router';
-import { ActivityIndicator, Platform, View, type ColorValue } from 'react-native';
+import { ActivityIndicator, Platform, View, useWindowDimensions, type ColorValue } from 'react-native';
 import { useAuthStore, isProfileComplete } from '@/src/store/auth';
 
 const tabIcons = {
@@ -19,24 +20,24 @@ function TabIcon({ name, color, size, focused }: { name: keyof typeof tabIcons; 
 }
 
 export default function TabLayout() {
-  const { ready, user } = useAuthStore();
-  if (!ready) return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.surface }}><ActivityIndicator color={COLORS.navy} /></View>;
+  const { ready, user } = useAuthStore(); const colors = useAppColors(); const { width } = useWindowDimensions(); const showLabels = width >= 390;
+  if (!ready) return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.surface }}><ActivityIndicator color={colors.navy} /></View>;
   if (!user) return <Redirect href="/login" />;
   if (!isProfileComplete(user)) return <Redirect href="/complete-profile" />;
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: COLORS.navy,
-        tabBarInactiveTintColor: COLORS.textSoft,
-        tabBarShowLabel: true,
+        tabBarActiveTintColor: colors.navy,
+        tabBarInactiveTintColor: colors.textSoft,
+        tabBarShowLabel: showLabels,
         tabBarLabelStyle: { fontFamily: FONTS.bodyMedium, fontSize: 10, marginTop: 1 },
         tabBarItemStyle: { minWidth: 50, paddingHorizontal: 0 },
         tabBarStyle: {
-          backgroundColor: COLORS.surfaceRaised,
-          borderTopColor: COLORS.border,
-          height: Platform.OS === 'ios' ? 67 : 62,
-          paddingTop: 5,
+          backgroundColor: colors.surfaceRaised,
+          borderTopColor: colors.border,
+          height: Platform.OS === 'ios' ? (showLabels ? 67 : 58) : (showLabels ? 62 : 54),
+          paddingTop: showLabels ? 5 : 8,
           paddingBottom: Platform.OS === 'ios' ? 8 : 5,
           elevation: 0,
           shadowOpacity: 0,

@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
-import { COLORS, FONTS } from '@/constants/theme';
+import { FONTS } from '@/constants/theme';
+import { useAppColors } from '@/components/useAppColors';
 
 export function AnimatedBrandSplash() {
+  const colors = useAppColors();
+  const styles = createStyles(colors);
   const entrance = useRef(new Animated.Value(0)).current;
   const orbit = useRef(new Animated.Value(0)).current;
   const reverseOrbit = useRef(new Animated.Value(0)).current;
@@ -69,33 +72,33 @@ export function AnimatedBrandSplash() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: import('@/constants/theme').AppColors) { return StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFill,
     zIndex: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
   },
   brandBlock: { alignItems: 'center', transform: [{ translateY: -24 }] },
   orbitStage: { width: 272, height: 272, alignItems: 'center', justifyContent: 'center', marginBottom: 25 },
   outerRing: {
     position: 'absolute', width: 248, height: 248, borderRadius: 124,
-    borderWidth: 1, borderColor: COLORS.border,
+    borderWidth: 1, borderColor: colors.border,
   },
   orbitTrack: { position: 'absolute', alignItems: 'center' },
   outerTrack: { width: 248, height: 248 },
   innerTrack: { width: 190, height: 190 },
-  yellowOrb: { width: 13, height: 13, borderRadius: 7, backgroundColor: COLORS.yellow, marginTop: -6 },
-  sageOrb: { width: 11, height: 11, borderRadius: 6, backgroundColor: COLORS.sage, marginTop: -5 },
+  yellowOrb: { width: 13, height: 13, borderRadius: 7, backgroundColor: colors.yellow, marginTop: -6 },
+  sageOrb: { width: 11, height: 11, borderRadius: 6, backgroundColor: colors.sage, marginTop: -5 },
   appIconFrame: {
     width: 112, height: 112, borderRadius: 30, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: COLORS.navy, shadowColor: COLORS.navy, shadowOpacity: 0.16,
+    backgroundColor: colors.navy, shadowColor: colors.navy, shadowOpacity: 0.16,
     shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8,
   },
   appIcon: { width: 82, height: 82, borderRadius: 20 },
-  title: { color: COLORS.navy, fontFamily: FONTS.display, fontSize: 29, letterSpacing: -1, textAlign: 'center' },
-  subtitle: { color: COLORS.textSoft, fontFamily: FONTS.bodyMedium, fontSize: 10, letterSpacing: 2.1, marginTop: 8, textAlign: 'center' },
+  title: { color: colors.navy, fontFamily: FONTS.display, fontSize: 29, letterSpacing: -1, textAlign: 'center' },
+  subtitle: { color: colors.textSoft, fontFamily: FONTS.bodyMedium, fontSize: 10, letterSpacing: 2.1, marginTop: 8, textAlign: 'center' },
   loadingRow: { position: 'absolute', bottom: 68, flexDirection: 'row', gap: 8 },
-  loadingDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: COLORS.yellow },
-});
+  loadingDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.yellow },
+}); }

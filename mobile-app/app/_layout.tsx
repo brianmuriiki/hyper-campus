@@ -12,7 +12,9 @@ import { useAuthStore } from '@/src/store/auth';
 import * as WebBrowser from 'expo-web-browser';
 import * as Updates from 'expo-updates';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { COLORS, FONTS } from '@/constants/theme';
+import { FONTS, type AppColors } from '@/constants/theme';
+import { useAppColors } from '@/components/useAppColors';
+import { useThemeStore } from '@/src/store/theme';
 import { AnimatedBrandSplash } from '@/components/AnimatedBrandSplash';
 
 export {
@@ -31,8 +33,12 @@ WebBrowser.maybeCompleteAuthSession();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const colors = useAppColors();
   const restore = useAuthStore((state) => state.restore);
   const appReady = useAuthStore((state) => state.ready);
+  const initializeTheme = useThemeStore((state) => state.initialize);
+  const themeMode = useThemeStore((state) => state.mode);
+  const resolvedScheme = themeMode === 'system' ? colorScheme : themeMode;
   const { isUpdatePending } = Updates.useUpdates();
   const [fontsLoaded] = useFonts({
     SpaceGrotesk_600SemiBold,
@@ -42,6 +48,7 @@ export default function RootLayout() {
   const [minimumSplashElapsed, setMinimumSplashElapsed] = useState(false);
   const [updateReady, setUpdateReady] = useState(false);
   const updateCheckStarted = useRef(false);
+  const updateStyles = createUpdateStyles(colors);
 
   useEffect(() => {
     if (!fontsLoaded) return;
@@ -57,6 +64,7 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => { void restore(); }, [restore]);
+  useEffect(() => { void initializeTheme(); }, [initializeTheme]);
 
   useEffect(() => {
     if (isUpdatePending) {
@@ -81,8 +89,8 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <StatusBar style="auto" />
+      <ThemeProvider value={resolvedScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <StatusBar style={resolvedScheme === 'dark' ? 'light' : 'dark'} />
         <View style={{ flex: 1 }}>
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
@@ -109,15 +117,17 @@ export default function RootLayout() {
   );
 }
 
-const updateStyles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#11182799' },
-  panel: { alignItems: 'center', padding: 24, borderRadius: 22, backgroundColor: COLORS.surface },
-  icon: { width: 54, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.yellowWash },
-  iconText: { color: COLORS.navy, fontSize: 32, fontWeight: '600' },
-  title: { marginTop: 16, color: COLORS.navy, fontFamily: FONTS.display, fontSize: 21, textAlign: 'center' },
-  message: { marginTop: 8, color: COLORS.textSoft, fontFamily: FONTS.body, fontSize: 14, lineHeight: 21, textAlign: 'center' },
-  primary: { alignSelf: 'stretch', alignItems: 'center', marginTop: 20, padding: 14, borderRadius: 13, backgroundColor: COLORS.navy },
-  primaryText: { color: '#fff', fontFamily: FONTS.bodyMedium, fontSize: 14 },
-  secondary: { paddingHorizontal: 18, paddingVertical: 12 },
-  secondaryText: { color: COLORS.textSoft, fontFamily: FONTS.bodyMedium, fontSize: 13 },
-});
+function createUpdateStyles(colors: AppColors) {
+  return StyleSheet.create({
+    backdrop: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#11182799' },
+    panel: { alignItems: 'center', alignSelf: 'center', width: '100%', maxWidth: 420, padding: 24, borderRadius: 22, backgroundColor: colors.surface },
+    icon: { width: 54, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.yellowWash },
+    iconText: { color: colors.navy, fontSize: 32, fontWeight: '600' },
+    title: { marginTop: 16, color: colors.navy, fontFamily: FONTS.display, fontSize: 21, textAlign: 'center' },
+    message: { marginTop: 8, color: colors.textSoft, fontFamily: FONTS.body, fontSize: 14, lineHeight: 21, textAlign: 'center' },
+    primary: { alignSelf: 'stretch', alignItems: 'center', marginTop: 20, padding: 14, borderRadius: 13, backgroundColor: colors.action },
+    primaryText: { color: '#fff', fontFamily: FONTS.bodyMedium, fontSize: 14 },
+    secondary: { paddingHorizontal: 18, paddingVertical: 12 },
+    secondaryText: { color: colors.textSoft, fontFamily: FONTS.bodyMedium, fontSize: 13 },
+  });
+}
