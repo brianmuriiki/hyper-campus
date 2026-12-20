@@ -12,7 +12,11 @@ For a physical device talking to a local API, replace the public URL with the co
 
 The current app includes email/password sign in and registration, secure session restoration, profile editing and photo upload, a repository with unit and study file upload, AI chat with file attachments, cohort discussion rooms with read receipts and Google Meet links, study time analysis, campus notifications, and basic admin account and announcement tools. All signed-in screens use the shared Express API.
 
-For native Google sign-in, set `MOBILE_OAUTH_REDIRECT_URI=hypercampus://auth` on the API service and redeploy it. Keep Google Console's authorized redirect URI pointed at the API's existing `/api/v1/auth/google/callback`; the mobile app returns through the custom scheme after the API exchanges Google's code. Use an Expo development build or store build for Google sign-in, since Expo Go does not register the app's custom scheme. The current Android package and iOS bundle identifiers (`com.hypercampus.mobile`) are provisional and should be confirmed before store builds. The app icon still uses Expo's starter artwork; the splash has a separate Hyper Campus design.
+For native Google sign-in, the mobile app returns through the `hypercampus://auth` scheme after the API exchanges Google's code. Keep `GOOGLE_REDIRECT_URI` pointed at `https://hyper-campus-service.onrender.com/api/v1/auth/google/callback` and keep that exact URL in Google Console's authorized redirect URIs. The API accepts `MOBILE_OAUTH_REDIRECT_URI=hypercampus://auth`; that is the default if the variable is omitted. Use an Expo development build or store build for Google sign-in, since Expo Go does not register the app's custom scheme.
+
+## App updates
+
+The production build uses EAS Update on the `production` channel with an app-version runtime. JavaScript and bundled asset changes can be published with `npx eas-cli update --channel production --message "Describe the update"`; users receive the update on a later app launch. Native changes, including adding or changing native dependencies, still need a new APK. The first APK that includes `expo-updates` is version `1.0.1`; APKs installed before that cannot receive EAS Updates and must be replaced once.
 
 ## API
 

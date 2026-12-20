@@ -1,4 +1,3 @@
-import * as AuthSession from 'expo-auth-session';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { create } from 'zustand';
@@ -64,10 +63,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const saved = await saveSession(session); setApiAccessToken(saved.accessToken); set(saved);
   },
   loginWithGoogle: async () => {
-    const redirectUri = AuthSession.makeRedirectUri({ scheme: 'hypercampus', path: 'auth' });
+    // Keep this identical to MOBILE_OAUTH_REDIRECT_URI on the API.
+    const redirectUri = 'hypercampus://auth';
     const authUrl = `${API_BASE_URL}/auth/google?redirect_uri=${encodeURIComponent(redirectUri)}`;
     const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
-    if (result.type !== 'success' || !result.url) throw new Error(result.type === 'cancel' ? 'Google sign-in was cancelled.' : 'Google sign-in could not be completed.');
+    if (result.type !== 'success' || !result.url) {
+      if (result.type === 'cancel' || result.type === 'dismiss') throw new Error('Google sign-in was cancelled.');
+      throw new Error(`Google sign-in could not be completed (${result.type}).`);
+    }
     const params = Linking.parse(result.url).queryParams || {};
     if (typeof params.oauth_error === 'string') throw new Error(params.oauth_error);
     if (typeof params.oauth_code !== 'string') throw new Error('Google sign-in did not return a session code.');

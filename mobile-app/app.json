@@ -2,8 +2,16 @@
   "expo": {
     "name": "Hyper Campus",
     "slug": "hyper-campus",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/38d73296-ac2a-42cb-8605-d4c550ce67d3",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "icon": "./assets/images/icon.png",
     "scheme": "hypercampus",
     "userInterfaceStyle": "automatic",
