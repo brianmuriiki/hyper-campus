@@ -1,5 +1,4 @@
 import { Platform } from 'react-native';
-import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { apiRequest } from '@/src/api/client';
 
@@ -11,6 +10,7 @@ export type NotificationPreferences = {
 
 export async function requestAndRegisterPushNotifications() {
   if (Platform.OS !== 'android' && Platform.OS !== 'ios') throw new Error('Push notifications are available in the Android and iOS apps.');
+  const Notifications = await import('expo-notifications');
   if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('default', { name: 'Campus updates', importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 250, 180, 250], lightColor: '#E5B94F' });
   let permission = await Notifications.getPermissionsAsync();
   if (permission.status !== 'granted') permission = await Notifications.requestPermissionsAsync();

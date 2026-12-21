@@ -11,15 +11,15 @@ import { StatusBar } from 'expo-status-bar';
 import { useAuthStore } from '@/src/store/auth';
 import * as WebBrowser from 'expo-web-browser';
 import * as Updates from 'expo-updates';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FONTS, type AppColors } from '@/constants/theme';
 import { useAppColors } from '@/components/useAppColors';
 import { useThemeStore } from '@/src/store/theme';
 import { AnimatedBrandSplash } from '@/components/AnimatedBrandSplash';
-import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import type { NotificationResponse } from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { requestAndRegisterPushNotifications } from '@/src/notifications/push';
+import { isRuntimeAtLeast } from '@/src/updates/runtime';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -34,7 +34,6 @@ const queryClient = new QueryClient({
 
 SplashScreen.preventAutoHideAsync();
 WebBrowser.maybeCompleteAuthSession();
-Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }) });
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -53,8 +52,9 @@ export default function RootLayout() {
   });
   const [minimumSplashElapsed, setMinimumSplashElapsed] = useState(false);
   const [updateReady, setUpdateReady] = useState(false);
+  const [downloadPromptDismissed, setDownloadPromptDismissed] = useState(false);
   const updateCheckStarted = useRef(false);
-  const pendingPushResponse = useRef<Notifications.NotificationResponse | null>(null);
+  const pendingPushResponse = useRef<NotificationResponse | null>(null);
   const updateStyles = createUpdateStyles(colors);
   const router = useRouter();
 
@@ -75,19 +75,25 @@ export default function RootLayout() {
   useEffect(() => { void initializeTheme(); }, [initializeTheme]);
 
   useEffect(() => {
-    if (Platform.OS !== 'android' && Platform.OS !== 'ios') return;
-    const responseListener = Notifications.addNotificationResponseReceivedListener((response) => {
-      if (!appReady || !user) { pendingPushResponse.current = response; return; }
-      const data = response.notification.request.content.data as { type?: string; roomId?: string };
-      if (data.type === 'discussion' && data.roomId) router.push(`/discussion/${data.roomId}`);
-      else router.push('/(tabs)/notifications');
-    });
-    return () => responseListener.remove();
+    if (!isRuntimeAtLeast(Updates.runtimeVersion, '1.0.3') || (Platform.OS !== 'android' && Platform.OS !== 'ios')) return;
+    let active = true;
+    let responseListener: { remove: () => void } | undefined;
+    void import('expo-notifications').then((Notifications) => {
+      if (!active) return;
+      Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }) });
+      responseListener = Notifications.addNotificationResponseReceivedListener((response) => {
+        if (!appReady || !user) { pendingPushResponse.current = response; return; }
+        const data = response.notification.request.content.data as { type?: string; roomId?: string };
+        if (data.type === 'discussion' && data.roomId) router.push(`/discussion/${data.roomId}`);
+        else router.push('/(tabs)/notifications');
+      });
+    }).catch(() => {});
+    return () => { active = false; responseListener?.remove(); };
   }, [appReady, router, user]);
 
   useEffect(() => {
-    if (!appReady || !user || (Platform.OS !== 'android' && Platform.OS !== 'ios')) return;
-    const permissionTask = Notifications.getPermissionsAsync().then((permission) => {
+    if (!appReady || !user || !isRuntimeAtLeast(Updates.runtimeVersion, '1.0.3') || (Platform.OS !== 'android' && Platform.OS !== 'ios')) return;
+    void import('expo-notifications').then((Notifications) => Notifications.getPermissionsAsync()).then((permission) => {
       if (permission.status === 'granted') void requestAndRegisterPushNotifications().catch(() => {});
     }).catch(() => {});
     const response = pendingPushResponse.current;
@@ -97,7 +103,6 @@ export default function RootLayout() {
       if (data.type === 'discussion' && data.roomId) router.push(`/discussion/${data.roomId}`);
       else router.push('/(tabs)/notifications');
     }
-    return () => { void permissionTask; };
   }, [appReady, router, user]);
 
   useEffect(() => {
@@ -121,6 +126,8 @@ export default function RootLayout() {
     return () => { active = false; };
   }, [appReady, fontsLoaded, isUpdatePending, minimumSplashElapsed]);
 
+  const needsDownloadUpdate = Updates.isEnabled && !isRuntimeAtLeast(Updates.runtimeVersion, '1.0.4');
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider value={resolvedScheme === 'dark' ? DarkTheme : DefaultTheme}>
@@ -140,6 +147,21 @@ export default function RootLayout() {
                   <Text style={updateStyles.primaryText}>Restart and update</Text>
                 </Pressable>
                 <Pressable accessibilityRole="button" onPress={() => setUpdateReady(false)} style={updateStyles.secondary}>
+                  <Text style={updateStyles.secondaryText}>Later</Text>
+                </Pressable>
+              </View>
+            </View>
+          </Modal>
+          <Modal visible={needsDownloadUpdate && appReady && minimumSplashElapsed && !updateReady && !downloadPromptDismissed} transparent animationType="fade" onRequestClose={() => setDownloadPromptDismissed(true)}>
+            <View style={updateStyles.backdrop}>
+              <View style={updateStyles.panel}>
+                <View style={updateStyles.icon}><Text style={updateStyles.iconText}>↗</Text></View>
+                <Text style={updateStyles.title}>A new app version is available</Text>
+                <Text style={updateStyles.message}>Install Hyper Campus v1.0.4 to get the latest fixes. This update needs a new download.</Text>
+                <Pressable accessibilityRole="button" onPress={() => { setDownloadPromptDismissed(true); void Linking.openURL('https://hyper-campus.vercel.app/#download'); }} style={updateStyles.primary}>
+                  <Text style={updateStyles.primaryText}>Download v1.0.4</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" onPress={() => setDownloadPromptDismissed(true)} style={updateStyles.secondary}>
                   <Text style={updateStyles.secondaryText}>Later</Text>
                 </Pressable>
               </View>
