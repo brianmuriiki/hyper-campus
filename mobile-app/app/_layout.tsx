@@ -16,6 +16,10 @@ import { FONTS, type AppColors } from '@/constants/theme';
 import { useAppColors } from '@/components/useAppColors';
 import { useThemeStore } from '@/src/store/theme';
 import { AnimatedBrandSplash } from '@/components/AnimatedBrandSplash';
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import { useRouter } from 'expo-router';
+import { requestAndRegisterPushNotifications } from '@/src/notifications/push';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -30,11 +34,13 @@ const queryClient = new QueryClient({
 
 SplashScreen.preventAutoHideAsync();
 WebBrowser.maybeCompleteAuthSession();
+Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }) });
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const colors = useAppColors();
   const restore = useAuthStore((state) => state.restore);
+  const user = useAuthStore((state) => state.user);
   const appReady = useAuthStore((state) => state.ready);
   const initializeTheme = useThemeStore((state) => state.initialize);
   const themeMode = useThemeStore((state) => state.mode);
@@ -49,6 +55,7 @@ export default function RootLayout() {
   const [updateReady, setUpdateReady] = useState(false);
   const updateCheckStarted = useRef(false);
   const updateStyles = createUpdateStyles(colors);
+  const router = useRouter();
 
   useEffect(() => {
     if (!fontsLoaded) return;
@@ -65,6 +72,20 @@ export default function RootLayout() {
 
   useEffect(() => { void restore(); }, [restore]);
   useEffect(() => { void initializeTheme(); }, [initializeTheme]);
+
+  useEffect(() => {
+    if (!appReady || !user || (Platform.OS !== 'android' && Platform.OS !== 'ios')) return;
+    let active = true;
+    void Notifications.getPermissionsAsync().then((permission) => {
+      if (active && permission.status === 'granted') void requestAndRegisterPushNotifications().catch(() => {});
+    }).catch(() => {});
+    const responseListener = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data as { type?: string; roomId?: string };
+      if (data.type === 'discussion' && data.roomId) router.push(`/discussion/${data.roomId}`);
+      else router.push('/(tabs)/notifications');
+    });
+    return () => { active = false; responseListener.remove(); };
+  }, [appReady, router, user]);
 
   useEffect(() => {
     if (isUpdatePending) {

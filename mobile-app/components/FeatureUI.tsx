@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FONTS } from '@/constants/theme';
 import { useAppColors } from '@/components/useAppColors';
+import { FancyButton } from '@/components/FancyButton';
 
 export function Page({ title, eyebrow, children, right }: { title: string; eyebrow?: string; children: ReactNode; right?: ReactNode }) {
   const colors = useAppColors();
@@ -12,11 +13,11 @@ export function Page({ title, eyebrow, children, right }: { title: string; eyebr
 }
 export function Card({ children, onPress, onLongPress, onDelete }: { children: ReactNode; onPress?: () => void; onLongPress?: () => void; onDelete?: () => void }) {
   const colors = useAppColors();
-  return <View style={[styles.card, { backgroundColor: colors.surfaceRaised, shadowColor: colors.navy }]}><View style={[styles.cardAccent, { backgroundColor: colors.yellow }]} /><Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress && !onLongPress} onPress={onPress} onLongPress={onLongPress} style={({ pressed }) => [styles.cardContent, pressed && onPress && styles.cardPressed]}>{children}</Pressable>{onDelete ? <Pressable accessibilityRole="button" accessibilityLabel="Delete" onPress={onDelete} hitSlop={6} style={styles.cardDelete}><Text style={[styles.deleteText, { color: colors.danger }]}>Delete</Text></Pressable> : onPress ? <Text style={[styles.cardArrow, { color: colors.textSoft }]}>›</Text> : null}</View>;
+  return <View style={[styles.card, { backgroundColor: colors.surfaceRaised, shadowColor: colors.navy }]}><View style={[styles.cardAccent, { backgroundColor: colors.yellow }]} /><Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress && !onLongPress} onPress={onPress} onLongPress={onLongPress} style={({ pressed }) => [styles.cardContent, pressed && onPress && styles.cardPressed]}>{children}</Pressable>{onDelete ? <View style={styles.cardDelete}><FancyButton label="Delete" tone="danger" compact onPress={onDelete} /></View> : onPress ? <Text style={[styles.cardArrow, { color: colors.textSoft }]}>›</Text> : null}</View>;
 }
 export function PrimaryAction({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   const colors = useAppColors();
-  return <Pressable disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.action, { backgroundColor: colors.action }, disabled && { opacity: 0.55 }, pressed && { opacity: 0.8 }]}><Text style={styles.actionText}>{label}</Text></Pressable>;
+  return <FancyButton label={label} onPress={onPress} disabled={disabled} />;
 }
 export function Loading() { const colors = useAppColors(); return <View style={[styles.center, { backgroundColor: colors.surface }]}><ActivityIndicator color={colors.navy} /></View>; }
 export function Empty({ title, detail, action }: { title: string; detail: string; action?: ReactNode }) {

@@ -6,6 +6,7 @@ import { apiRequest } from '@/src/api/client';
 import { useAuthStore } from '@/src/store/auth';
 import { FONTS } from '@/constants/theme';
 import { useAppColors } from '@/components/useAppColors';
+import { FancyButton } from '@/components/FancyButton';
 import { Card, Loading, Page } from '@/components/FeatureUI';
 
 type Metrics = { total_users: number; total_units: number; total_files: number; files_pending: number; files_processing: number; files_ready: number; files_failed: number; active_chat_users_24h: number; total_rooms: number };
@@ -53,9 +54,9 @@ export default function AdminScreen() {
     if (!title.trim() || !body.trim()) return Alert.alert('Add announcement details', 'Enter a title and message.');
     setSending(true);
     try {
-      await apiRequest('/admin/notifications', { method: 'POST', body: JSON.stringify({ title: title.trim(), body: body.trim(), audience: { type: 'all' } }) });
+      const result = await apiRequest<{ push?: { queued: boolean } }>('/admin/notifications', { method: 'POST', body: JSON.stringify({ title: title.trim(), body: body.trim(), audience: { type: 'all' } }) });
       setCompose(false); setTitle(''); setBody('');
-      Alert.alert('Announcement sent', 'It is now available in student notifications.');
+      Alert.alert('Announcement sent', `It is now available in student notifications${result.push?.queued ? ' and push alerts are being delivered to opted-in devices' : ''}.`);
     } catch (error) {
       Alert.alert('Could not send announcement', error instanceof Error ? error.message : 'Please try again.');
     } finally { setSending(false); }
@@ -100,7 +101,7 @@ export default function AdminScreen() {
             <Text style={{ color: colors.navy, fontFamily: FONTS.display, fontSize: 20, marginBottom: 12 }}>Campus announcement</Text>
             <TextInput value={title} onChangeText={setTitle} placeholder="Title" placeholderTextColor={colors.textSoft} style={formInput} />
             <TextInput value={body} onChangeText={setBody} multiline placeholder="Write an update for all students" placeholderTextColor={colors.textSoft} style={[formInput, { minHeight: 110, textAlignVertical: 'top' }]} />
-            <Pressable accessibilityRole="button" disabled={sending} onPress={() => void sendNotice()} style={{ backgroundColor: colors.action, borderRadius: 11, padding: 13, alignItems: 'center', minHeight: 46, justifyContent: 'center', opacity: sending ? 0.65 : 1 }}><Text style={{ color: '#fff', fontFamily: FONTS.bodyMedium }}>{sending ? 'Sending…' : 'Send to everyone'}</Text></Pressable>
+            <FancyButton label="Send to everyone" busy={sending} disabled={!title.trim() || !body.trim()} onPress={() => void sendNotice()} />
             <Pressable accessibilityRole="button" disabled={sending} onPress={() => setCompose(false)} style={{ alignItems: 'center', padding: 12, minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.textSoft }}>Cancel</Text></Pressable>
           </ScrollView>
         </View>
