@@ -20,13 +20,17 @@ async function write(key: string, value: string | null) {
 }
 
 export function markOnboardingPending(userId: string) {
-  return write(`${PENDING_PREFIX}${userId}`, 'true');
+  return write(`${PENDING_PREFIX}${userId}`, 'true').catch(() => undefined);
 }
 
 export async function isOnboardingPending(userId: string) {
-  return (await read(`${PENDING_PREFIX}${userId}`)) === 'true';
+  try {
+    return (await read(`${PENDING_PREFIX}${userId}`)) === 'true';
+  } catch {
+    return false;
+  }
 }
 
 export function completeOnboarding(userId: string) {
-  return write(`${PENDING_PREFIX}${userId}`, null);
+  return write(`${PENDING_PREFIX}${userId}`, null).catch(() => undefined);
 }
