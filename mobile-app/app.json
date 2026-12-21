@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hyper Campus",
     "slug": "hyper-campus",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "runtimeVersion": {
       "policy": "appVersion"
@@ -48,7 +48,30 @@
       ],
       "expo-secure-store",
       "expo-sharing",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Hyper Campus to access your photos so you can update your profile picture.",
+          "microphonePermission": false,
+          "colors": {
+            "cropToolbarColor": "#17362D",
+            "cropToolbarIconColor": "#FFFFFF",
+            "cropToolbarActionTextColor": "#FFFFFF",
+            "cropBackButtonIconColor": "#FFFFFF",
+            "cropBackgroundColor": "#F7F4EC"
+          },
+          "dark": {
+            "colors": {
+              "cropToolbarColor": "#101815",
+              "cropToolbarIconColor": "#FFFFFF",
+              "cropToolbarActionTextColor": "#FFFFFF",
+              "cropBackButtonIconColor": "#FFFFFF",
+              "cropBackgroundColor": "#101815"
+            }
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
