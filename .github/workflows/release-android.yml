@@ -18,8 +18,8 @@ jobs:
       - name: Download the Android APK
         run: >-
           curl --fail --location --retry 3
-          'https://expo.dev/artifacts/eas/dY4rId2YZsp0J_l4e2DwHM2tj8F9ECc31l1TCeKuzeo.apk'
-          --output Hyper-Campus-Android-v1.0.2.apk
+          'https://expo.dev/artifacts/eas/Uz2vwo-Y4EjHCzLvVNpnLCRpYEvEluq18wNeTzRbeNc.apk'
+          --output Hyper-Campus-Android-v1.0.2-build4.apk
 
       - name: Create or update the GitHub Release
         env:
@@ -29,6 +29,6 @@ jobs:
           if ! gh release view mobile-v1.0.2 >/dev/null 2>&1; then
             gh release create mobile-v1.0.2 \
               --title 'Hyper Campus Android v1.0.2' \
-              --notes 'Android APK with updated mobile screens, keyboard handling, and Google sign-in return to the app.'
+              --notes 'Android APK build 4 with in-app document viewing, new-user onboarding, and the latest mobile app updates.'
           fi
-          gh release upload mobile-v1.0.2 Hyper-Campus-Android-v1.0.2.apk --clobber
+          gh release upload mobile-v1.0.2 Hyper-Campus-Android-v1.0.2-build4.apk --clobber
