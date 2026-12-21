@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   listUsers, setUserStatus, setModerator, removeModerator,
   getMetrics, listModerationLog, sendNotification,
+  listComplaints, setComplaintStatus,
 } from './api'
 import { useAuthStore } from '../../store/authStore'
 
@@ -43,6 +44,18 @@ export function useAdminMetrics() {
 
 export function useModerationLog() {
   return useQuery({ queryKey: ['moderationLog'], queryFn: listModerationLog })
+}
+
+export function useComplaints(status = '') {
+  return useQuery({ queryKey: ['adminComplaints', status], queryFn: () => listComplaints(status), refetchInterval: 30000 })
+}
+
+export function useSetComplaintStatus() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: setComplaintStatus,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['adminComplaints'] }),
+  })
 }
 
 export function useSendNotification() {

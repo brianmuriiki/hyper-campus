@@ -21,6 +21,7 @@ import AdminUsers from './app/AdminUsers'
 import AdminMetrics from './app/AdminMetrics'
 import AdminModerationLog from './app/AdminModerationLog'
 import AdminSendNews from './app/AdminSendNews'
+import AdminComplaints from './app/AdminComplaints'
 
 const queryClient = new QueryClient()
 
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="users" element={<AdminUsers />} />
             <Route path="metrics" element={<AdminMetrics />} />
             <Route path="moderation-log" element={<AdminModerationLog />} />
+            <Route path="complaints" element={<AdminComplaints />} />
             <Route path="send-news" element={<AdminSendNews />} />
           </Route>
         </Routes>

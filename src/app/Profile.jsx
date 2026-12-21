@@ -16,6 +16,10 @@ export default function Profile() {
 
   const [form, setForm] = useState(null)
   const [saved, setSaved] = useState(false)
+  const [supportOpen, setSupportOpen] = useState(false)
+  const [complaint, setComplaint] = useState('')
+  const [sendingComplaint, setSendingComplaint] = useState(false)
+  const [complaintSent, setComplaintSent] = useState(false)
 
   useEffect(() => {
     if (user) {
@@ -43,6 +47,25 @@ export default function Profile() {
   function handlePictureChange(e) {
     const file = e.target.files?.[0]
     if (file) uploadPicture.mutate(file)
+  }
+
+  async function handleComplaintSubmit(e) {
+    e.preventDefault()
+    const message = complaint.trim()
+    if (!message) return
+    if (message.length > 5000) return
+    setSendingComplaint(true)
+    try {
+      await api('/support/complaints', { method: 'POST', body: { message } })
+      setComplaint('')
+      setSupportOpen(false)
+      setComplaintSent(true)
+      setTimeout(() => setComplaintSent(false), 4000)
+    } catch (error) {
+      window.alert(error.message || 'Could not send your complaint. Please try again.')
+    } finally {
+      setSendingComplaint(false)
+    }
   }
 
   async function handleLogout() {
@@ -97,9 +120,36 @@ export default function Profile() {
         </div>
       </form>
 
+      <section className="mt-8 rounded-xl border border-line bg-paper-raised p-5">
+        <h2 className="font-display text-base font-semibold">Need help?</h2>
+        <p className="mt-1 text-sm text-ink-soft">Send a complaint or describe a problem to the admin.</p>
+        <div className="mt-4 flex items-center gap-3">
+          <button onClick={() => setSupportOpen(true)} className="rounded-md bg-fill px-4 py-2 text-sm font-medium text-on-fill hover:opacity-90">
+            Contact support
+          </button>
+          {complaintSent && <span role="status" className="text-sm text-sage">Complaint sent</span>}
+        </div>
+      </section>
+
       <button onClick={handleLogout} className="mt-8 text-sm text-ink-soft hover:text-red-500">
         Log out
       </button>
+
+      {supportOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setSupportOpen(false) }}>
+          <form onSubmit={handleComplaintSubmit} role="dialog" aria-modal="true" aria-labelledby="support-title" className="w-full max-w-lg rounded-xl border border-line bg-paper-raised p-6 shadow-xl">
+            <h2 id="support-title" className="font-display text-xl font-semibold">Contact support</h2>
+            <p className="mt-2 text-sm text-ink-soft">Write your complaint below. The admin will be able to review it.</p>
+            <label htmlFor="support-complaint" className="mt-5 block text-sm font-medium">Your complaint</label>
+            <textarea id="support-complaint" autoFocus value={complaint} onChange={(e) => setComplaint(e.target.value)} maxLength={5000} rows={6} placeholder="Describe the issue or tell us what happened…" className="input-field mt-2 w-full resize-y" />
+            <p className="mt-1 text-right text-xs text-ink-soft">{complaint.length}/5000</p>
+            <div className="mt-4 flex justify-end gap-3">
+              <button type="button" onClick={() => setSupportOpen(false)} disabled={sendingComplaint} className="rounded-md border border-line px-4 py-2 text-sm text-ink-soft">Cancel</button>
+              <button type="submit" disabled={sendingComplaint || !complaint.trim()} className="rounded-md bg-fill px-4 py-2 text-sm font-medium text-on-fill disabled:opacity-60">{sendingComplaint ? 'Sending…' : 'Send to admin'}</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   )
 }

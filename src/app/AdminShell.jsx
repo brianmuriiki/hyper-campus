@@ -7,6 +7,7 @@ const ADMIN_NAV = [
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/metrics', label: 'App performance' },
   { to: '/admin/moderation-log', label: 'Moderation log' },
+  { to: '/admin/complaints', label: 'Complaints' },
   { to: '/admin/send-news', label: 'Send news' },
 ]
 
