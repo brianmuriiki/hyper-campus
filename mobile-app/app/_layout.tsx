@@ -54,6 +54,7 @@ export default function RootLayout() {
   const [minimumSplashElapsed, setMinimumSplashElapsed] = useState(false);
   const [updateReady, setUpdateReady] = useState(false);
   const updateCheckStarted = useRef(false);
+  const pendingPushResponse = useRef<Notifications.NotificationResponse | null>(null);
   const updateStyles = createUpdateStyles(colors);
   const router = useRouter();
 
@@ -74,17 +75,29 @@ export default function RootLayout() {
   useEffect(() => { void initializeTheme(); }, [initializeTheme]);
 
   useEffect(() => {
-    if (!appReady || !user || (Platform.OS !== 'android' && Platform.OS !== 'ios')) return;
-    let active = true;
-    void Notifications.getPermissionsAsync().then((permission) => {
-      if (active && permission.status === 'granted') void requestAndRegisterPushNotifications().catch(() => {});
-    }).catch(() => {});
+    if (Platform.OS !== 'android' && Platform.OS !== 'ios') return;
     const responseListener = Notifications.addNotificationResponseReceivedListener((response) => {
+      if (!appReady || !user) { pendingPushResponse.current = response; return; }
       const data = response.notification.request.content.data as { type?: string; roomId?: string };
       if (data.type === 'discussion' && data.roomId) router.push(`/discussion/${data.roomId}`);
       else router.push('/(tabs)/notifications');
     });
-    return () => { active = false; responseListener.remove(); };
+    return () => responseListener.remove();
+  }, [appReady, router, user]);
+
+  useEffect(() => {
+    if (!appReady || !user || (Platform.OS !== 'android' && Platform.OS !== 'ios')) return;
+    const permissionTask = Notifications.getPermissionsAsync().then((permission) => {
+      if (permission.status === 'granted') void requestAndRegisterPushNotifications().catch(() => {});
+    }).catch(() => {});
+    const response = pendingPushResponse.current;
+    if (response) {
+      pendingPushResponse.current = null;
+      const data = response.notification.request.content.data as { type?: string; roomId?: string };
+      if (data.type === 'discussion' && data.roomId) router.push(`/discussion/${data.roomId}`);
+      else router.push('/(tabs)/notifications');
+    }
+    return () => { void permissionTask; };
   }, [appReady, router, user]);
 
   useEffect(() => {
