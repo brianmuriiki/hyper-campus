@@ -3,12 +3,14 @@ import * as WebBrowser from 'expo-web-browser';
 import { create } from 'zustand';
 import { API_BASE_URL, OAUTH_BASE_URL, apiRequest, getApiAccessToken, setApiAccessToken } from '@/src/api/client';
 import { clearRefreshToken, getRefreshToken, setRefreshToken } from '@/src/auth/tokenStorage';
+import { markOnboardingPending } from '@/src/onboarding';
 
 export type User = {
   id: string; name: string; email: string; student_email?: string | null;
   campus?: string | null; admission_number?: string | null; year_of_study?: number | null;
   course?: string | null; phone_number?: string | null; id_number?: string | null;
   profile_picture_url?: string | null; role?: string;
+  created_at?: string;
 };
 type SessionResponse = { user: User; token: string; refreshToken: string; expiresIn: number };
 type Credentials = { identifier: string; password: string };
@@ -75,12 +77,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (typeof params.oauth_error === 'string') throw new Error(params.oauth_error);
     if (typeof params.oauth_code !== 'string') throw new Error('Google sign-in did not return a session code.');
     const session = await apiRequest<SessionResponse>('/auth/google/exchange', { method: 'POST', body: JSON.stringify({ code: params.oauth_code }) });
+    const createdAt = Date.parse(session.user.created_at || '');
+    if (Number.isFinite(createdAt) && Date.now() - createdAt >= -60_000 && Date.now() - createdAt < 10 * 60_000) {
+      await markOnboardingPending(session.user.id);
+    }
     const saved = await saveSession(session); setApiAccessToken(saved.accessToken); set(saved);
   },
   register: async (data) => {
     const session = await apiRequest<SessionResponse>('/auth/register', {
       method: 'POST', body: JSON.stringify(data),
     });
+    await markOnboardingPending(session.user.id);
     const saved = await saveSession(session); setApiAccessToken(saved.accessToken); set(saved);
   },
   updateProfile: async (data) => {

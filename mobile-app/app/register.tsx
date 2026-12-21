@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { ActionButton, AuthFrame, Field, InlineLink } from '@/components/AuthUI';
 import { KeyboardScreen } from '@/components/KeyboardScreen';
-import { useAuthStore } from '@/src/store/auth';
+import { useAuthStore, isProfileComplete } from '@/src/store/auth';
 import { isValidEmail, isValidPhoneNumber, normalizePhoneNumber } from '@/src/validation';
+import { isOnboardingPending } from '@/src/onboarding';
 
 const initial = { name: '', email: '', studentEmail: '', campus: '', admissionNumber: '', yearOfStudy: '', course: '', phoneNumber: '', idNumber: '', password: '' };
 export default function RegisterScreen() {
@@ -18,11 +19,11 @@ export default function RegisterScreen() {
     if (!isValidPhoneNumber(form.phoneNumber)) return Alert.alert('Check your phone number', 'Enter 10 to 14 digits. You can include a leading +, spaces, or hyphens.');
     if (!/^[1-8]$/.test(form.yearOfStudy)) return Alert.alert('Check your year of study', 'Enter a year from 1 to 8.');
     setBusy(true);
-    try { await register({ ...form, email: form.email.trim().toLowerCase(), studentEmail: form.studentEmail.trim().toLowerCase(), phoneNumber: normalizePhoneNumber(form.phoneNumber), yearOfStudy: Number(form.yearOfStudy) }); router.replace('/(tabs)'); }
+    try { await register({ ...form, email: form.email.trim().toLowerCase(), studentEmail: form.studentEmail.trim().toLowerCase(), phoneNumber: normalizePhoneNumber(form.phoneNumber), yearOfStudy: Number(form.yearOfStudy) }); router.replace('/getting-started'); }
     catch (e) { Alert.alert('Account creation failed', e instanceof Error ? e.message : 'Please try again.'); }
     finally { setBusy(false); }
   };
-  const google = async () => { setBusy(true); try { await loginWithGoogle(); router.replace('/complete-profile'); } catch (e) { Alert.alert('Google sign-in failed', e instanceof Error ? e.message : 'Please try again.'); } finally { setBusy(false); } };
+  const google = async () => { setBusy(true); try { await loginWithGoogle(); const user = useAuthStore.getState().user; router.replace(!isProfileComplete(user) ? '/complete-profile' : user && await isOnboardingPending(user.id) ? '/getting-started' : '/(tabs)'); } catch (e) { Alert.alert('Google sign-in failed', e instanceof Error ? e.message : 'Please try again.'); } finally { setBusy(false); } };
   return <KeyboardScreen><AuthFrame title="Join your campus" subtitle="Create your account with your student details. You can sign in with either email address later.">
     <ActionButton label="Continue with Google" secondary busy={busy} onPress={() => void google()} />
     <Field label="Full name" value={form.name} onChangeText={(v) => update('name', v)} autoCapitalize="words" textContentType="name" placeholder="Your full name" />
