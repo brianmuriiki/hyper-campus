@@ -19,7 +19,7 @@ type AuthState = {
   login: (credentials: Credentials) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   register: (data: Record<string, string | number>) => Promise<void>;
-  updateProfile: (data: Record<string, string | number>) => Promise<void>;
+  updateProfile: (data: Record<string, string | number | null>) => Promise<void>;
   logout: () => Promise<void>;
 };
 
