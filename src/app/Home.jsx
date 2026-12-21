@@ -3,7 +3,7 @@ import Logo from '../components/Logo'
 import FeatureCard from '../components/FeatureCard'
 import ThemeToggle from '../components/ThemeToggle'
 
-const androidApkUrl = 'https://github.com/brianmuriiki/hyper-campus/releases/download/mobile-v1.0.3/Hyper-Campus-Android-v1.0.3-build6.apk'
+const androidApkUrl = 'https://github.com/brianmuriiki/hyper-campus/releases/download/mobile-v1.0.4/Hyper-Campus-Android-v1.0.4-build7.apk'
 
 export default function Home() {
   return (
@@ -56,7 +56,7 @@ export default function Home() {
             <a
               href={androidApkUrl}
               className="inline-flex items-center gap-2 rounded-md border border-line bg-paper-raised px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-ink-soft"
-              aria-label="Download the Hyper Campus Android app, APK version 1.0.3"
+              aria-label="Download the Hyper Campus Android app, APK version 1.0.4"
             >
               <DownloadIcon />
               Download Android app
@@ -132,7 +132,7 @@ export default function Home() {
           <a
             href={androidApkUrl}
             className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-md bg-fill px-6 py-3.5 text-sm font-semibold text-on-fill transition-colors hover:opacity-90 md:self-center"
-            aria-label="Download the Hyper Campus Android app, version 1.0.3 build 6"
+            aria-label="Download the Hyper Campus Android app, version 1.0.4 build 7"
           >
             <DownloadIcon />
             Download Android app

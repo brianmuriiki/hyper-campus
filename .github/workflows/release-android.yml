@@ -18,17 +18,17 @@ jobs:
       - name: Download the Android APK
         run: >-
           curl --fail --location --retry 3
-          'https://expo.dev/artifacts/eas/90IgDeproew4VUjAck0F-WYexLaCxx_UWUls5mybGv0.apk'
-          --output Hyper-Campus-Android-v1.0.3-build6.apk
+          'https://expo.dev/artifacts/eas/DNq0uoFWbOUJVvpFPVSod-XiHwF_XWcWaK-OHZPhvoc.apk'
+          --output Hyper-Campus-Android-v1.0.4-build7.apk
 
       - name: Create or update the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if ! gh release view mobile-v1.0.3 >/dev/null 2>&1; then
-            gh release create mobile-v1.0.3 \
-              --title 'Hyper Campus Android v1.0.3' \
-              --notes 'Android APK build 6 with animated actions, profile notification preferences, and push notification support.'
+          if ! gh release view mobile-v1.0.4 >/dev/null 2>&1; then
+            gh release create mobile-v1.0.4 \
+              --title 'Hyper Campus Android v1.0.4' \
+              --notes 'Android APK build 7 with higher-contrast profile photo crop controls.'
           fi
-          gh release upload mobile-v1.0.3 Hyper-Campus-Android-v1.0.3-build6.apk --clobber
+          gh release upload mobile-v1.0.4 Hyper-Campus-Android-v1.0.4-build7.apk --clobber
